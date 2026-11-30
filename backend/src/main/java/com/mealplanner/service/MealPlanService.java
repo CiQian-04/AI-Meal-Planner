@@ -10,7 +10,6 @@ import com.mealplanner.model.ShoppingItem;
 import com.mealplanner.tool.ToolCallRecordingAdvisor;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.slf4j.Logger;
@@ -150,9 +149,8 @@ public class MealPlanService {
 				normalized.days(),
 				normalized.estimatedTotalCost(),
 				shoppingCost,
-				rewriteCostFigures(reconcile(normalized.summary(), normalized.estimatedShoppingCost(), shoppingCost),
-						shoppingCost, packCost),
-				rewriteTips(normalized.tips(), shoppingCost, packCost),
+				stripCostFigures(normalized.summary()),
+				tipsWithCostLine(normalized.tips(), shoppingCost, packCost),
 				invocations.stream().map(PlanResponse.ToolInvocation::tool).distinct().toList());
 
 		log.info("Generated plan for {} days, budget {} CNY, shopping cost {} CNY, pack cost {} CNY, {} tool calls, "
@@ -288,82 +286,71 @@ public class MealPlanService {
 	}
 
 	/**
-	 * Rewrites any cost figure the model stated in its summary so it matches the authoritative
-	 * total computed here.
-	 *
-	 * <p>The model only sees the per-call tool results; the shopping list is merged and priced
-	 * afterwards, and rounding per line versus rounding the sum can differ by a few cents. A
-	 * summary that contradicts the shopping list is worse than no summary, so the model's number
-	 * is replaced rather than shown alongside ours.
-	 */
-	static String reconcile(String summary, double modelCost, double actualCost) {
-		if (summary == null || summary.isBlank() || Math.abs(modelCost - actualCost) < 0.005) {
-			return summary;
-		}
-		String formal = String.format(java.util.Locale.ROOT, "%.2f", modelCost);
-		String actual = String.format(java.util.Locale.ROOT, "%.2f", actualCost);
-		return summary.replace(formal, actual);
-	}
-
-	/**
 	 * Matches the money the model wrote down: either a currency symbol in front of a number
 	 * ({@code ¥59.14}) or a number followed by {@code 元}.
 	 */
-	private static final Pattern COST_FIGURE = Pattern.compile("[¥￥]\\s*\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?\\s*元");
+	private static final Pattern COST_FIGURE = Pattern.compile("[¥￥]\\s*\\d+(?:\\.\\d+)?\\s*元?|\\d+(?:\\.\\d+)?\\s*元");
 
 	/**
-	 * Replaces every cost figure the model wrote with the number computed here.
+	 * Removes every amount the model wrote from its own prose.
 	 *
-	 * <p>A figure that talks about whole packs is replaced with the pack cost, every other figure
-	 * with the exact cost of the shopping list. Budgets are left untouched - repeating the budget
-	 * back is fine, claiming a different cost is not.
+	 * <p>The model never sees the merged shopping list, so any figure it writes down is a guess.
+	 * Rewriting those guesses was tempting - replace them with the number computed here - but the
+	 * text around them decides what the number means: "整���约需 493 元" is a pack cost while
+	 * "红烧肉成本约 15 元" is a single dish, and a regex cannot tell them apart. Replacing every
+	 * figure with the total silently turned per-dish costs into totals.
+	 *
+	 * <p>So the figures are taken out and the money is rendered from the structured fields
+	 * instead: {@code plan.estimatedShoppingCost} and {@code shoppingPackCost}. The prose keeps
+	 * saying what the menu is about; the numbers come from the arithmetic.
+	 *
+	 * @param text the model's own text
+	 * @return the text without any amount in it
 	 */
-	static String rewriteCostFigures(String text, double exactCost, double packCost) {
+	static String stripCostFigures(String text) {
 		if (text == null || text.isBlank()) {
 			return text;
 		}
-		Matcher matcher = COST_FIGURE.matcher(text);
-		StringBuilder out = new StringBuilder();
-		while (matcher.find()) {
-			String before = text.substring(Math.max(0, matcher.start() - 16), matcher.start());
-			String after = text.substring(matcher.end(), Math.min(text.length(), matcher.end() + 8));
-			String raw = matcher.group().trim();
-			if (mentionsBudget(before, after)) {
-				// The budget is not a cost, repeating it back is fine.
-				matcher.appendReplacement(out, Matcher.quoteReplacement(matcher.group()));
-				continue;
-			}
-			boolean symbol = raw.startsWith("¥") || raw.startsWith("￥");
-			double value = mentionsWholePacks(before) ? packCost : exactCost;
-			String money = String.format(java.util.Locale.ROOT, "%.2f", value);
-			String replacement = symbol ? "¥" + money : money + " 元";
-			matcher.appendReplacement(out, Matcher.quoteReplacement(replacement));
-		}
-		matcher.appendTail(out);
-		return out.toString();
-	}
-
-	/** The budget may be mentioned before the number ("预算 1000 元") or after it ("1000 元预算"). */
-	private static boolean mentionsBudget(String before, String after) {
-		return before.contains("预算") || after.stripLeading().startsWith("预算");
-	}
-
-	/** Whole pack wording right in front of the number, as in "按整包采购约需 493 元". */
-	private static boolean mentionsWholePacks(String before) {
-		return before.contains("整包") || before.contains("包装") || before.contains("整袋");
+		String stripped = COST_FIGURE.matcher(text).replaceAll(" ");
+		return tidy(stripped);
 	}
 
 	/**
-	 * Rewrites the tips and appends the authoritative cost breakdown.
+	 * Cleans up the punctuation that is left behind once the amounts are gone.
 	 *
-	 * <p>Without this the model happily reports a total it made up, which contradicts the number
-	 * the shopping list was actually priced at.
+	 * @param text the text without amounts
+	 * @return readable text
 	 */
-	static List<String> rewriteTips(List<String> tips, double exactCost, double packCost) {
+	private static String tidy(String text) {
+		String result = text;
+		// Empty brackets and the words that introduced the amount.
+		result = result.replaceAll("[（(]\\s*[）)]", "");
+		result = result.replaceAll("\\s*[，,、]\\s*(?=[。！？；，、\\s]|$)", "");
+		result = result.replaceAll("(?<=[。！？；])\\s*,", "");
+		result = result.replaceAll("\\s{2,}", " ");
+		result = result.replaceAll("^\\s*[，,、。\\s]+", "");
+		result = result.replaceAll("[，,、]\\s*$", "");
+		// A clause like "实测采购成本 ¥93.57" becomes a dangling "实测采购成本" once the amount
+		// is gone. Drop the lead-in too; the authoritative cost line lives in the tips.
+		result = result.replaceAll("[，,、]?\\s*(?:实测|估算|预计)?(?:采购)?成本\\s*$", "");
+		result = result.replaceAll("^\\s*(?:实测|估算|预计)?(?:采购)?成本\\s*[，,、]\\s*", "");
+		return result.trim();
+	}
+
+	/**
+	 * Strips the amounts from the tips and appends the authoritative cost breakdown.
+	 *
+	 * <p>The last line is written by the backend, so it is the one place where a cost figure is
+	 * guaranteed to be right.
+	 */
+	static List<String> tipsWithCostLine(List<String> tips, double exactCost, double packCost) {
 		List<String> result = new ArrayList<>();
 		if (tips != null) {
 			for (String tip : tips) {
-				result.add(rewriteCostFigures(tip, exactCost, packCost));
+				String cleaned = stripCostFigures(tip);
+				if (cleaned != null && !cleaned.isBlank()) {
+					result.add(cleaned);
+				}
 			}
 		}
 		result.add(String.format(java.util.Locale.ROOT,
@@ -421,6 +408,12 @@ public class MealPlanService {
 				- 每道菜需要 3-6 个食材，步骤写成 3-6 步，每步一句话。
 				- 食材名称使用中文。
 				- summary 用一句话概括整体菜单；tips 给出 2-4 条实用建议。
+				""");
+		sb.append("""
+				金额（重要）：
+				- summary 与 tips 里不要写任何金额，不要出现 ¥、￥ 或「元」。金额由后端统一计算并展示，
+				  你写出来的数字一定是错的。
+				- 也不要写预算数字，只描述菜单本身（口味、荤素搭配、烹饪时间）。
 				""");
 		sb.append("""
 				食材用量（必须严格遵守，直接影响采购金额计算）：

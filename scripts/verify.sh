@@ -125,8 +125,12 @@ check(len(plan["days"]) == 3, "返回 3 天菜单")
 check(len(d["shoppingList"]) > 0, "购物清单非空")
 check(plan["estimatedShoppingCost"] > 0, "采购成本已计算")
 check(plan["estimatedShoppingCost"] <= 100, f"采购成本未超预算（¥{plan['estimatedShoppingCost']} <= 100）")
-check(f"{plan['estimatedShoppingCost']:.2f}" in plan["summary"],
-      f"summary 中的金额与实算一致（¥{plan['estimatedShoppingCost']}）")
+import re
+amounts_in_summary = re.findall(r"[¥￥]\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*元", plan["summary"])
+check(not amounts_in_summary,
+      f"summary 不含模型自造的金额（结构化字段 ¥{plan['estimatedShoppingCost']:.2f} 才是权威值）")
+check(any(f"{plan['estimatedShoppingCost']:.2f}" in tip for tip in plan.get("tips", [])),
+      "tips 末条由后端补上权威金额")
 check({m["spicyLevel"] for day in plan["days"] for m in day["meals"]} == {"none"}, "所有菜品均不辣")
 check(all(day["meals"] for day in plan["days"]), "每天都有菜品")
 sys.exit(0 if ok else 1)

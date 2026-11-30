@@ -186,26 +186,23 @@ for (var day : plan.days()) {
 
 ### 金额以谁为准
 
-合并后的总额和模型自己写的总额会有**分位差异**：模型是逐条食材四舍五入再相加，
-后端是先累加未舍入的值再四舍五入。3 天 9 道菜的量级下，差 1 分钱是常态。
+模型看不到合并后的购物清单，所以它写在 `summary` / `tips` 里的金额**全是猜的**。
+曾经的做法是用正则把这些数字改成后端算出的值，后来放弃了：
 
-如果把两个数字都发给用户，界面上会出现「概览写 ¥59.15、清单合计 ¥59.14」这种矛盾。
-所以后端的做法是：
+- 「红烧肉成本约 15 元，全天总计 150 元」→ 两个数都会被换成总额；
+- 「预算 100 元，实际约 150 元」→ 数字前面 16 字里有「预算」，于是真实成本没被改。
 
-- `shoppingList[].estimatedCost` 和 `plan.estimatedShoppingCost` —— **后端算的**，权威值；
-- `plan.summary` 里模型写的金额 —— 若与权威值不符，**替换成权威值**再返回。
+正则看不出一个数字是单菜成本、整包成本还是总额。
 
-```java
-static String reconcile(String summary, double modelCost, double actualCost) {
-    if (Math.abs(modelCost - actualCost) < 0.005) {
-        return summary;   // 容差内，保持原文
-    }
-    return summary.replace(String.format("%.2f", modelCost),
-                           String.format("%.2f", actualCost));
-}
-```
+现在的分工很干脆：**文案归文案，数字归数字。**
 
-用户读到的两处金额永远一致，代价是模型的文案偶尔会被动一下——这比数字打架好。
+- 提示词明确要求模型在 `summary` / `tips` 里不要写任何金额；
+- 后端用 `stripCostFigures()` 把漏出来的金额剥掉，并清理多余标点；
+- 金额只从结构化字段渲染：`plan.estimatedShoppingCost`（按实际用量）、
+  `shoppingPackCost`（按整包购买）、`requestEcho.budget`（用户预算）；
+- `tips` 最后一条由后端补上，是唯一由后端写的金额文案。
+
+代价是模型的总结里不再有金额，好处是屏幕上任何数字都能溯源到结构化字段。
 
 ## 菜谱库：菜由后端选，用量由后端定 {#recipe-library}
 
