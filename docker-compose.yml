@@ -22,6 +22,9 @@ services:
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.deepseek.com}
       OPENAI_MODEL: ${OPENAI_MODEL:-deepseek-flash}
       SPRING_PROFILES_ACTIVE: prod
+    volumes:
+      # 官方批发价快照：容器重建后仍然保留
+      - price-data:/app/data
     extra_hosts:
       # 让容器可以访问宿主机上运行的 mock server 或本地模型
       - "host.docker.internal:host-gateway"
@@ -44,3 +47,6 @@ services:
       backend:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  price-data:

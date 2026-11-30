@@ -225,6 +225,43 @@ public class IngredientPriceTools {
 	}
 
 	/**
+	 * The entries whose prices came from the official bulletin, or that carry an official
+	 * reference price.
+	 *
+	 * <p>These are the only entries worth persisting: everything else is a bundled sample price
+	 * that lives in source control.
+	 *
+	 * @return the entries, ordered by name
+	 */
+	public List<IngredientPrice> officialEntries() {
+		return priceDb.values().stream()
+				.filter(price -> price.officialPricePerKg() != null || OFFICIAL_SOURCE.equals(price.source()))
+				.sorted(java.util.Comparator.comparing(IngredientPrice::name))
+				.toList();
+	}
+
+	/**
+	 * Restore entries from a price snapshot.
+	 *
+	 * <p>The entries were validated against the unit families when they were written, so they are
+	 * trusted here - re-validating against the bundled sample would reject the ingredients the
+	 * bulletin adds that the sample database does not carry.
+	 *
+	 * @param entries the snapshot entries
+	 */
+	public void restoreSnapshot(List<IngredientPrice> entries) {
+		if (entries == null) {
+			return;
+		}
+		for (IngredientPrice entry : entries) {
+			if (entry == null || !entry.found() || entry.name() == null || entry.name().isBlank()) {
+				continue;
+			}
+			priceDb.put(normalize(entry.name()), entry);
+		}
+	}
+
+	/**
 	 * All ingredient names known to the price database.
 	 *
 	 * <p>Not a model-facing tool; used by the backend to price the shopping list and to populate

@@ -46,6 +46,12 @@ springdoc:
     path: /v3/api-docs
   default-produces-media-type: application/json
 
+# Official wholesale prices are snapshotted here so a restart keeps them.
+# Leave the path empty to disable persistence.
+mealplanner:
+  prices:
+    snapshot-path: ${PRICE_SNAPSHOT_PATH:data/price-snapshot.json}
+
 management:
   endpoints:
     web:

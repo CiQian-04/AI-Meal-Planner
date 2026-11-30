@@ -36,3 +36,7 @@ frames/
 
 # Local agent memory (personal notes, not for repo)
 .workbuddy-ai/
+
+# Runtime price snapshot (not the bundled sample data)
+data/price-snapshot.json
+backend/data/price-snapshot.json

@@ -55,6 +55,14 @@ mvn spring-boot:run       # 本地启动
 
 每日同步可通过 `mealplanner.prices.moa-sync.enabled=false` 关闭。数据来源：<https://scs.moa.gov.cn/jcyj/>。
 
+**同步结果会落盘。** 官方价写在 `data/price-snapshot.json`（相对进程工作目录），
+应用启动时先恢复这份快照再去同步，所以重启后官方价不会退回示例价。
+删掉这个文件即可回到内置示例价。路径可用 `PRICE_SNAPSHOT_PATH` 环境变量覆盖，
+设为空字符串则关闭持久化。Docker Compose 把该目录挂到了 `price-data` 卷上，
+容器重建也会保留。
+
+快照只保存官方价相关条目（9 条左右），示例价仍然来自 `data/prices.json` 源文件。
+
 示例价维护位置：`backend/src/main/resources/data/prices.json`，一个食材一条：
 
 ```json

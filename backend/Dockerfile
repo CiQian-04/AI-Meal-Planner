@@ -38,7 +38,8 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends \
 RUN groupadd --system appgroup && useradd --system --gid appgroup appuser
 
 COPY --from=build /build/target/*.jar app.jar
-RUN chown appuser:appgroup app.jar
+# The price snapshot is written at runtime; appuser must own this directory.
+RUN mkdir -p /app/data && chown appuser:appgroup /app /app/data && chown appuser:appgroup app.jar
 
 USER appuser
 EXPOSE 8080

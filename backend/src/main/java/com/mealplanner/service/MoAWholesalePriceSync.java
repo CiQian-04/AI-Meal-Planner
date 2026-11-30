@@ -41,11 +41,15 @@ public class MoAWholesalePriceSync {
 	private static final Pattern NUMBER = Pattern.compile("\\d+(?:\\.\\d+)?");
 
 	private final IngredientPriceTools priceTools;
+
+	private final PriceSnapshotStore snapshotStore;
+
 	private final HttpClient http = buildHttpClient();
 	private volatile LocalDate lastUpdated;
 
-	public MoAWholesalePriceSync(IngredientPriceTools priceTools) {
+	public MoAWholesalePriceSync(IngredientPriceTools priceTools, PriceSnapshotStore snapshotStore) {
 		this.priceTools = priceTools;
+		this.snapshotStore = snapshotStore;
 	}
 
 	private static HttpClient buildHttpClient() {
@@ -101,6 +105,7 @@ public class MoAWholesalePriceSync {
 				updated.add(price.name());
 			}
 			lastUpdated = date;
+			snapshotStore.save();
 			log.info("Imported {} Ministry of Agriculture wholesale prices for {} from {}", updated.size(), date, article);
 		}
 		catch (Exception ex) {
