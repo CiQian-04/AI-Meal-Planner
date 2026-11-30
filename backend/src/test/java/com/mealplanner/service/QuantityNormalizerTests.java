@@ -150,4 +150,79 @@ class QuantityNormalizerTests {
 		assertThat(normalized.ingredients().get(0).quantity()).isEqualTo(1.25);
 		assertThat(normalized.ingredients().get(0).unit()).isEqualTo("g");
 	}
+
+	@Test
+	@DisplayName("放大后相对包装过大时不修正")
+	void keepsAmountWhenCorrectedRatioWouldBeTooLarge() {
+		// 鸡胸肉按 500g 一包卖，2.5 g 相对一包太小；放大 1000 倍就是 2.5 千克，
+		// 超过 MAX_CORRECTED_RATIO（4 包），宁可保留原值也不猜。
+		Recipe normalized = normalizer.normalize(recipe(new Ingredient("鸡胸肉", 2.5, "g", null)));
+
+		assertThat(normalized.ingredients().get(0).quantity()).isEqualTo(2.5);
+	}
+
+	@Test
+	@DisplayName("放大后绝对量超过单菜上限时不修正")
+	void keepsAmountWhenCorrectedAmountWouldBeTooLarge() {
+		// 包菜按 1kg 一包卖，3.5 g 放大后是 3.5 kg，超过单道菜 3 kg 的上限。
+		Recipe normalized = normalizer.normalize(recipe(new Ingredient("包菜", 3.5, "g", null)));
+
+		assertThat(normalized.ingredients().get(0).quantity()).isEqualTo(3.5);
+	}
+
+	@Test
+	@DisplayName("包装规格明显离谱时退回绝对用量读法")
+	void fallsBackToAbsoluteReadingForImplausiblePackFraction() {
+		// 300 份 500g 的鲈鱼 = 150 kg，不可能；按 300 g 读才合理。
+		Recipe normalized = normalizer.normalize(recipe(new Ingredient("鲈鱼", 300, "500g", null)));
+
+		assertThat(normalized.ingredients().get(0).quantity()).isEqualTo(300.0);
+		assertThat(normalized.ingredients().get(0).unit()).isEqualTo("g");
+	}
+
+	@Test
+	@DisplayName("调料灰色区：单条可疑但不离谱时保留原值")
+	void keepsCondimentInGreyZone() {
+		// 盐 0.2 g 相对 500g 一包只有 0.04%，但 0.2 g 盐是真实存在的用量，
+		// 又没小到 ABSURDLY_SMALL，所以只有一条可疑时不动它。
+		Recipe normalized = normalizer.normalize(recipe(new Ingredient("盐", 0.2, "g", null)));
+
+		assertThat(normalized.ingredients().get(0).quantity()).isEqualTo(0.2);
+	}
+
+	@Test
+	@DisplayName("毫升也能识别千克数值配毫升单位")
+	void fixesKilogramNumbersLabelledAsMillilitres() {
+		// 两条调料同时可疑时按整道菜放大：生抽 0.3 ml -> 300 ml，盐 0.0045 g -> 4.5 g。
+		Recipe normalized = normalizer.normalize(recipe(
+				new Ingredient("生抽", 0.3, "ml", null),
+				new Ingredient("盐", 0.0045, "g", null)));
+
+		assertThat(normalized.ingredients().get(0).quantity()).isEqualTo(300.0);
+		assertThat(normalized.ingredients().get(0).unit()).isEqualTo("ml");
+		assertThat(normalized.ingredients().get(1).quantity()).isEqualTo(4.5);
+	}
+
+	@Test
+	@DisplayName("计划级归一化处理空值不抛异常")
+	void normalizesPlanWithNulls() {
+		assertThat(normalizer.normalize((com.mealplanner.model.MealPlan) null)).isNull();
+
+		var emptyPlan = new com.mealplanner.model.MealPlan(null, 0, 0, "", List.of(), List.of());
+		assertThat(normalizer.normalize(emptyPlan)).isSameAs(emptyPlan);
+
+		var dayWithNullMeals = new com.mealplanner.model.DayPlan(1, "第 1 天", null, 0);
+		var plan = new com.mealplanner.model.MealPlan(List.of(dayWithNullMeals), 0, 0, "", List.of(), List.of());
+		var result = normalizer.normalize(plan);
+		assertThat(result.days().get(0).meals()).isEmpty();
+	}
+
+	@Test
+	@DisplayName("空配料表的菜品原样返回")
+	void keepsRecipeWithNoIngredients() {
+		Recipe empty = new Recipe("空菜", "", 0, 2, "main", "none", List.of(), List.of());
+
+		assertThat(normalizer.normalize(empty)).isSameAs(empty);
+		assertThat(normalizer.normalize((Recipe) null)).isNull();
+	}
 }
