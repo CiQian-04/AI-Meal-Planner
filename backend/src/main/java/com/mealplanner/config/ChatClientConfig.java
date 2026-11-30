@@ -8,7 +8,7 @@ import org.springframework.ai.chat.client.advisor.ToolCallAdvisor;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.model.tool.ToolCallingManager;
 import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.openai.api.ResponseFormat;
+import org.springframework.ai.openai.OpenAiChatModel.ResponseFormat;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.method.MethodToolCallbackProvider;
@@ -74,8 +74,7 @@ public class ChatClientConfig {
 				.defaultOptions(OpenAiChatOptions.builder()
 						.responseFormat(ResponseFormat.builder()
 								.type(ResponseFormat.Type.JSON_OBJECT)
-								.build())
-						.build())
+								.build()))
 				.build();
 	}
 

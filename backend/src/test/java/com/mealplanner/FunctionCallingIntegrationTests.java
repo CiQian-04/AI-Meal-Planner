@@ -20,13 +20,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
@@ -44,7 +45,7 @@ class FunctionCallingIntegrationTests {
 	private MealPlanService mealPlanService;
 
 	@Autowired
-	private TestRestTemplate restTemplate;
+	private RestClient.Builder restClientBuilder;
 
 	@LocalServerPort
 	private int port;
@@ -159,14 +160,13 @@ class FunctionCallingIntegrationTests {
 		stub.reset();
 
 		var request = new PlanRequest(3, true, 100.0, 3, 2, List.of(), List.of());
-		var headers = new HttpHeaders();
-		headers.setContentType(MediaType.APPLICATION_JSON);
 
-		ResponseEntity<PlanResponse> response = restTemplate.exchange(
-				"http://127.0.0.1:" + port + "/api/v1/plans",
-				HttpMethod.POST,
-				new HttpEntity<>(request, headers),
-				PlanResponse.class);
+		ResponseEntity<PlanResponse> response = client().post()
+				.uri("/api/v1/plans")
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(request)
+				.retrieve()
+				.toEntity(PlanResponse.class);
 
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(response.getBody()).isNotNull();
@@ -177,16 +177,20 @@ class FunctionCallingIntegrationTests {
 	@Test
 	@DisplayName("非法参数返回 400")
 	void invalidRequestIsRejected() {
-		var headers = new HttpHeaders();
-		headers.setContentType(MediaType.APPLICATION_JSON);
-
-		ResponseEntity<String> response = restTemplate.exchange(
-				"http://127.0.0.1:" + port + "/api/v1/plans",
-				HttpMethod.POST,
-				new HttpEntity<>("{\"days\":99,\"avoidSpicy\":true,\"budget\":-1}", headers),
-				String.class);
+		ResponseEntity<String> response = client().post()
+				.uri("/api/v1/plans")
+				.contentType(MediaType.APPLICATION_JSON)
+				.body("{\"days\":99,\"avoidSpicy\":true,\"budget\":-1}")
+				.exchange((req, res) -> new ResponseEntity<>(
+						new String(res.getBody().readAllBytes(), StandardCharsets.UTF_8),
+						HttpStatusCode.valueOf(res.getStatusCode().value())));
 
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+	}
+
+	/** A rest client bound to the randomly assigned test port. */
+	private RestClient client() {
+		return restClientBuilder.baseUrl("http://127.0.0.1:" + port).build();
 	}
 
 	/**
@@ -199,7 +203,7 @@ class FunctionCallingIntegrationTests {
 
 		void start() throws IOException {
 			server = com.sun.net.httpserver.HttpServer.create(new InetSocketAddress(0), 0);
-			server.createContext("/v1/chat/completions", exchange -> {
+			server.createContext("/", exchange -> {
 				String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
 				requests.add(body);
 
