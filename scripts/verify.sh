@@ -227,6 +227,33 @@ paths=$(python -c "import json,sys;print(len(json.load(open(sys.argv[1],encoding
 echo "  HTTP $code, $paths 个 path"
 check "$([ "$code" = "200" ] && [ "$paths" -gt 0 ] && echo 0 || echo 1)" "OpenAPI 文档已生成"
 
+step "仓库内的 openapi.json 仍是最新契约"
+python - "$WIN_OUT/openapi.json" "$ROOT/docs/openapi.json" <<'PY'
+import json, sys
+
+live = json.load(open(sys.argv[1], encoding="utf-8"))
+committed = json.load(open(sys.argv[2], encoding="utf-8"))
+
+ok = True
+live_schemas = live.get("components", {}).get("schemas", {})
+old_schemas = committed.get("components", {}).get("schemas", {})
+for name, schema in live_schemas.items():
+    fields = set(schema.get("properties", {}))
+    old_fields = set(old_schemas.get(name, {}).get("properties", {}))
+    missing = fields - old_fields
+    if missing:
+        print(f"  [FAIL] {name} 缺字段: {sorted(missing)}")
+        ok = False
+missing_paths = set(live.get("paths", {})) - set(committed.get("paths", {}))
+if missing_paths:
+    print(f"  [FAIL] 缺接口: {sorted(missing_paths)}")
+    ok = False
+if ok:
+    print(f"  [PASS] {len(live_schemas)} 个模型、{len(live.get('paths', {}))} 个接口与仓库文档一致")
+sys.exit(0 if ok else 1)
+PY
+check $? "openapi.json 未过期"
+
 step "参数校验（非法输入应返回 400）"
 code=$(curl -s --max-time 20 -o /dev/null -w '%{http_code}' \
   -X POST "http://127.0.0.1:$BACKEND_PORT/api/v1/plans" \

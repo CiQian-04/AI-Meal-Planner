@@ -22,7 +22,8 @@
 | `mealsPerDay` | integer | 否 | 3 | 1–5 | 每天菜品数 |
 | `servings` | integer | 否 | 2 | 1–10 | 用餐人数 |
 | `preferences` | string[] | 否 | `[]` | — | 口味偏好，如 `["清淡"]` |
-| `excludedIngredients` | string[] | 否 | `[]` | — | 忌口食材 |
+| `excludedIngredients` | string[] | 否 | `[]` | — | 忌口食材；含该食材的菜不会入选 |
+| `staplePreference` | string | 否 | `ANY` | `ANY`/`RICE`/`NOODLES` | 主食偏好；`RICE` 排除面食类主食，`NOODLES` 反之 |
 
 **Example**
 
@@ -36,7 +37,8 @@ curl -X POST http://localhost:8080/api/v1/plans \
     "mealsPerDay": 3,
     "servings": 2,
     "preferences": ["清淡"],
-    "excludedIngredients": []
+    "excludedIngredients": [],
+    "staplePreference": "ANY"
   }'
 ```
 
@@ -51,42 +53,47 @@ curl -X POST http://localhost:8080/api/v1/plans \
         "label": "第 1 天",
         "meals": [
           {
-            "name": "番茄炒蛋",
-            "description": "经典家常菜，酸甜开胃，零失败",
-            "cookingMinutes": 15,
+            "name": "清炒西兰花",
+            "description": "低卡高纤维，清爽解腻",
+            "cookingMinutes": 12,
             "servings": 2,
-            "category": "main",
+            "category": "side",
             "spicyLevel": "none",
             "ingredients": [
-              { "name": "番茄", "quantity": 300, "unit": "g", "estimatedCostPerUnit": 4.5 }
+              { "name": "西兰花", "quantity": 250, "unit": "g", "estimatedCostPerUnit": null }
             ],
-            "steps": ["鸡蛋打散加少许盐", "热油下蛋液炒至凝固盛出", "番茄切块炒出汁", "倒回鸡蛋翻炒调味出锅"]
+            "steps": ["西兰花掰小朵焯水", "热油爆香蒜片"]
           }
         ],
-        "estimatedCost": 17.18
+        "estimatedCost": 3.96
       }
     ],
-    "estimatedTotalCost": 55.54,
-    "estimatedShoppingCost": 55.55,
-    "summary": "3 天共 9 道菜，全部清淡不辣，实测采购成本 ¥55.55",
-    "tips": ["食材采购价随季节浮动，实际以超市标价为准"],
+    "estimatedTotalCost": 93.57,
+    "estimatedShoppingCost": 93.57,
+    "summary": "3 天共 9 道菜，全部清淡不辣",
+    "tips": [
+      "蔬菜建议当天买当天吃，减少浪费",
+      "本次采购：按实际用量约需 ¥93.57，按超市整包购买约需 ¥221.00。"
+    ],
     "toolCallsUsed": ["lookupIngredientPrices"]
   },
   "shoppingList": [
     {
-      "name": "番茄",
-      "quantity": 600.0,
+      "name": "西兰花",
+      "quantity": 250.0,
       "unit": "g",
-      "estimatedCost": 5.4,
+      "estimatedCost": 3.4,
       "category": "蔬菜",
-      "usedIn": ["番茄炒蛋", "西红柿鸡蛋汤"]
+      "usedIn": ["清炒西兰花"],
+      "priceSource": "项目示例价",
+      "priceDate": null
     }
   ],
   "toolCalls": [
     {
       "tool": "lookupIngredientPrices",
-      "arguments": "{\"names\": [\"番茄\", \"鸡蛋\", \"鸡胸肉\"]}",
-      "result": "[{\"found\":true,\"name\":\"番茄\",\"unit\":\"500g\",\"unitPrice\":4.5,...}]"
+      "arguments": "{\"names\": [\"西兰花\", \"大蒜\"]}",
+      "result": "[{\"found\":true,\"name\":\"西兰花\",\"unit\":\"500g\",\"unitPrice\":6.8,...}]"
     }
   ],
   "requestEcho": {
@@ -96,19 +103,34 @@ curl -X POST http://localhost:8080/api/v1/plans \
     "mealsPerDay": 3,
     "servings": 2,
     "preferences": ["清淡"],
-    "excludedIngredients": []
+    "excludedIngredients": [],
+    "staplePreference": "ANY"
   },
-  "shoppingPackCost": 78.9
+  "shoppingPackCost": 221.00,
+  "priceSummary": {
+    "officialCount": 0,
+    "sampleCount": 26,
+    "latestOfficialDate": null
+  }
 }
 ```
 
+!!! note "`summary` 里为什么没有金额"
+    模型看不到合并后的购物清单，它写的金额都是猜的。后端把 `summary` / `tips` 里的金额剥掉，
+    金额只从 `estimatedShoppingCost`、`shoppingPackCost`、`requestEcho.budget` 三个结构化字段渲染。
+    `tips` 的最后一条由后端补上，是唯一可信的金额文案。
+
 !!! note "`shoppingPackCost` 的作用"
     `plan.estimatedShoppingCost` 是**按实际用量**折算的精确成本；`shoppingPackCost` 是**按整包购买**的成本
-    （超市只卖整袋整瓶，这个数才是真正要掏的钱）。两个数都由后端算出，tips 末尾也会附上同样口径的说明。
+    （超市只卖整袋整瓶，这个数才是真正要掏的钱）。两个数都由后端算出。
+
+!!! note "`priceSource` / `priceSummary` 的作用"
+    购物清单每一项都标明价格来自 `官方批发价` 还是 `项目示例价`，`priceDate` 是官方价发布日期。
+    `priceSummary` 汇总两者条数，前端页脚据此如实说明价格出处，不会声称全部来自官方数据。
 
 !!! note "`toolCalls` 的作用"
     这个字段记录了模型实际发起过的函数调用，是验证 Function Calling 是否生效的直接证据。
-    `result` 字段截断到 400 字符，仅用于展示。
+    `result` 字段截断到 200 字符，仅用于展示。
 
 **错误响应**
 

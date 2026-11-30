@@ -93,6 +93,12 @@ try {
   const shoppingItems = await page.locator('.shop-item').count()
   check(shoppingItems > 0, `购物清单有 ${shoppingItems} 项`)
 
+  const sourceBadges = await page.locator('.shop-item .shop-source').count()
+  check(sourceBadges === shoppingItems, `每项都标明价格来源（${sourceBadges}/${shoppingItems}）`)
+  const sourceNote = await page.locator('.price-source-note').innerText()
+  check(sourceNote.startsWith('本单') && /官方|示例价/.test(sourceNote),
+    `页脚如实显示价格来源统计（${sourceNote}）`)
+
   console.log('=== 检查工具调用展示 ===')
   const toolCalls = await page.locator('.tool-call').count()
   check(toolCalls > 0, `展示了模型发起的函数调用（${toolCalls} 次）`)
