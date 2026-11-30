@@ -73,6 +73,12 @@ function isChecked(name: string): boolean {
           {{ item.name }}
           <span class="shop-qty">{{ formatQuantity(item.quantity, item.unit) }}</span>
           <span v-if="item.usedIn?.length" class="shop-qty">· 用于 {{ item.usedIn.join('、') }}</span>
+          <span
+            v-if="item.priceSource"
+            class="shop-source"
+            :class="{ official: item.priceSource === '官方批发价' }"
+            :title="item.priceDate ? `价格日期 ${item.priceDate}` : '项目内置示例价'"
+          >{{ item.priceSource }}</span>
         </span>
         <span class="shop-cost" :class="{ checked: isChecked(item.name) }">
           <template v-if="item.category === '未知'">价格待定</template>

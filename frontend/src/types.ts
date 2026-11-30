@@ -41,6 +41,10 @@ export interface ShoppingItem {
   estimatedCost: number
   category: string
   usedIn: string[]
+  /** 价格来源：官方批发价 或 项目示例价 */
+  priceSource: string
+  /** 价格来源日期，示例价为空 */
+  priceDate: string | null
 }
 
 export interface ToolInvocation {
@@ -60,6 +64,13 @@ export interface PlanRequest {
   staplePreference: 'ANY' | 'RICE' | 'NOODLES'
 }
 
+/** 购物清单各项价格的来源统计，用于如实说明价格出处。 */
+export interface PriceSourceSummary {
+  officialCount: number
+  sampleCount: number
+  latestOfficialDate: string | null
+}
+
 export interface PlanResponse {
   plan: MealPlan
   shoppingList: ShoppingItem[]
@@ -67,4 +78,5 @@ export interface PlanResponse {
   requestEcho: PlanRequest
   /** What the shopping trip costs when everything is bought in whole packs. */
   shoppingPackCost: number
+  priceSummary: PriceSourceSummary
 }

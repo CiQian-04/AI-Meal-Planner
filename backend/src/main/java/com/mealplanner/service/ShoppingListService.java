@@ -95,11 +95,23 @@ public class ShoppingListService {
 					acc.dominantUnit(),
 					round(cost),
 					price != null ? price.category() : "未知",
-					List.copyOf(acc.usedIn)));
+					List.copyOf(acc.usedIn),
+					sourceLabel(price),
+					price != null ? price.priceDate() : null));
 		}
 
 		items.sort((a, b) -> a.category().compareTo(b.category()));
 		return new ShoppingList(List.copyOf(items), round(exactCost), round(packCost));
+	}
+
+	/** Whether the price of this ingredient comes from the official bulletin or from the sample data. */
+	private static String sourceLabel(IngredientPrice price) {
+		if (price == null || !price.found()) {
+			return ShoppingItem.SOURCE_SAMPLE;
+		}
+		return IngredientPriceTools.OFFICIAL_SOURCE.equals(price.source())
+				? ShoppingItem.SOURCE_OFFICIAL
+				: ShoppingItem.SOURCE_SAMPLE;
 	}
 
 	public double totalCost(List<ShoppingItem> items) {

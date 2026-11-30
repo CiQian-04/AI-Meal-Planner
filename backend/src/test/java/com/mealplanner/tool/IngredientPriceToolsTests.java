@@ -99,4 +99,58 @@ class IngredientPriceToolsTests {
 		assertThat(result.get("total").asDouble()).isZero();
 		assertThat(result.get("items")).isEmpty();
 	}
+
+	@Test
+	@DisplayName("官方价只覆盖按重量计价的食材，计数类食材保留原单位与价格")
+	void officialPriceKeepsCountablePackIntact() {
+		// 鸡蛋按 10 个计价；官方日报只报元/公斤，直接覆盖会让单位族从计数变成重量，
+		// 于是「鸡蛋 3 个」再也算不出钱。
+		tools.publishOfficialPrice("鸡蛋", 11.10, "蛋豆", java.time.LocalDate.of(2026, 11, 28));
+
+		var eggs = tools.lookup("鸡蛋");
+		assertThat(eggs.unit()).isEqualTo("10个");
+		assertThat(eggs.unitPrice()).isEqualTo(8.50);
+		assertThat(eggs.source()).isEqualTo("项目内示例价格");
+		assertThat(eggs.officialPricePerKg()).isEqualTo(11.10);
+		assertThat(eggs.officialPriceDate()).isEqualTo("2026-11-28");
+
+		// 关键回归：按个买鸡蛋必须还能算出钱
+		assertThat(IngredientPriceTools.costFromPrice(eggs, 3, "个")).isEqualTo(2.55);
+	}
+
+	@Test
+	@DisplayName("官方价覆盖按重量计价的食材并换算成对应包装价")
+	void officialPriceUpdatesWeighedPack() {
+		// 牛肉 500g 装；官方 60 元/公斤 -> 500g 装就是 30 元
+		tools.publishOfficialPrice("牛肉", 60.00, "肉禽", java.time.LocalDate.of(2026, 11, 28));
+
+		var beef = tools.lookup("牛肉");
+		assertThat(beef.unit()).isEqualTo("500g");
+		assertThat(beef.unitPrice()).isEqualTo(30.00);
+		assertThat(beef.source()).isEqualTo(IngredientPriceTools.OFFICIAL_SOURCE);
+		assertThat(beef.priceDate()).isEqualTo("2026-11-28");
+		assertThat(IngredientPriceTools.costFromPrice(beef, 250, "g")).isEqualTo(15.00);
+	}
+
+	@Test
+	@DisplayName("官方日报出现的新食材按 500g 装入库")
+	void officialPriceAddsUnknownIngredient() {
+		tools.publishOfficialPrice("鲫鱼", 24.00, "水产", java.time.LocalDate.of(2026, 11, 28));
+
+		var fish = tools.lookup("鲫鱼");
+		assertThat(fish.found()).isTrue();
+		assertThat(fish.unit()).isEqualTo("500g");
+		assertThat(fish.unitPrice()).isEqualTo(12.00);
+		assertThat(fish.source()).isEqualTo(IngredientPriceTools.OFFICIAL_SOURCE);
+	}
+
+	@Test
+	@DisplayName("非法官方价不会污染价格库")
+	void officialPriceRejectsInvalidInput() {
+		tools.publishOfficialPrice("牛肉", 0, "肉禽", java.time.LocalDate.now());
+		tools.publishOfficialPrice("牛肉", Double.NaN, "肉禽", java.time.LocalDate.now());
+		tools.publishOfficialPrice("  ", 12.0, "肉禽", java.time.LocalDate.now());
+
+		assertThat(tools.lookup("牛肉").unitPrice()).isEqualTo(35.00);
+	}
 }

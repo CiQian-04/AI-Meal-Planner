@@ -3,6 +3,7 @@ package com.mealplanner.service;
 import com.mealplanner.model.MealPlan;
 import com.mealplanner.model.PlanRequest;
 import com.mealplanner.model.PlanResponse;
+import com.mealplanner.model.ShoppingItem;
 import com.mealplanner.tool.ToolCallRecordingAdvisor;
 import java.util.ArrayList;
 import java.util.List;
@@ -132,7 +133,29 @@ public class MealPlanService {
 		log.info("Generated plan for {} days, budget {} CNY, shopping cost {} CNY, pack cost {} CNY, {} tool calls",
 				request.daysOrDefault(), request.budget(), shoppingCost, packCost, invocations.size());
 
-		return new PlanResponse(enriched, shopping.items(), invocations, request, packCost);
+		return new PlanResponse(enriched, shopping.items(), invocations, request, packCost,
+				priceSourceSummary(shopping.items()));
+	}
+
+	/**
+	 * Counts how many shopping list lines were priced from the official bulletin.
+	 *
+	 * <p>Only the lines whose pack price actually comes from the bulletin count as official: an
+	 * ingredient the bulletin mentions but whose pack cannot be expressed in CNY per kilogram - eggs
+	 * are sold by the piece - keeps its sample price.
+	 */
+	private static PlanResponse.PriceSourceSummary priceSourceSummary(List<ShoppingItem> items) {
+		int official = 0;
+		String latest = null;
+		for (ShoppingItem item : items) {
+			if (ShoppingItem.SOURCE_OFFICIAL.equals(item.priceSource())) {
+				official++;
+				if (item.priceDate() != null && (latest == null || item.priceDate().compareTo(latest) > 0)) {
+					latest = item.priceDate();
+				}
+			}
+		}
+		return new PlanResponse.PriceSourceSummary(official, items.size() - official, latest);
 	}
 
 	/** Signals an empty/unparseable model reply that is worth one retry. */

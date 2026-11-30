@@ -25,6 +25,23 @@ const budgetUsage = computed(() => {
   return Math.min(100, Math.round((plan.value.estimatedShoppingCost / budget.value) * 100))
 })
 
+/**
+ * Say where the prices actually came from instead of claiming they are all official:
+ * only the lines the Ministry of Agriculture bulletin covers are official.
+ */
+const priceSourceNote = computed(() => {
+  const summary = response.value?.priceSummary
+  if (!summary || summary.officialCount + summary.sampleCount === 0) {
+    return '价格为项目内置示例价，未接入官方数据'
+  }
+  if (summary.officialCount === 0) {
+    return `本单 ${summary.sampleCount} 项均为项目示例价，官方批发价暂未覆盖`
+  }
+  const date = summary.latestOfficialDate ? `（${summary.latestOfficialDate}）` : ''
+  const sample = summary.sampleCount > 0 ? `，${summary.sampleCount} 项为项目示例价` : ''
+  return `本单 ${summary.officialCount} 项来自农业农村部批发价${date}${sample}`
+})
+
 async function onSubmit(request: PlanRequest) {
   loading.value = true
   error.value = ''
@@ -246,7 +263,7 @@ async function copyToClipboard() {
 
     <footer class="footer">
       <a href="/swagger-ui.html">服务说明</a> · 好好吃饭，从认真计划开始
-      <small class="price-source-note">价格来源为农业农村部农产品批发市场价格数据</small>
+      <small class="price-source-note">{{ priceSourceNote }}</small>
     </footer>
   </main>
 </template>

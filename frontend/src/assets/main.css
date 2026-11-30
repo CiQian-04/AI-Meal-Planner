@@ -490,6 +490,22 @@ button {
   color: var(--text-muted);
 }
 
+.shop-source {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  background: var(--border);
+}
+
+.shop-source.official {
+  color: var(--accent);
+  background: rgba(15, 118, 110, 0.1);
+}
+
 .shop-cost {
   font-size: 13.5px;
   color: var(--text);

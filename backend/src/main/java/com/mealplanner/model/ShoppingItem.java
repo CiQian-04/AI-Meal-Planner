@@ -9,6 +9,8 @@ package com.mealplanner.model;
  * @param estimatedCost estimated cost in CNY
  * @param category shopping category
  * @param usedIn recipes that consume this ingredient
+ * @param priceSource where the price came from: {@code 官方批发价} or {@code 项目示例价}
+ * @param priceDate publication date of the price, empty for the bundled sample prices
  */
 public record ShoppingItem(
 		String name,
@@ -16,5 +18,13 @@ public record ShoppingItem(
 		String unit,
 		double estimatedCost,
 		String category,
-		java.util.List<String> usedIn) {
+		java.util.List<String> usedIn,
+		String priceSource,
+		String priceDate) {
+
+	/** Short label for a price that comes from the official daily bulletin. */
+	public static final String SOURCE_OFFICIAL = "官方批发价";
+
+	/** Short label for a price that comes from the bundled sample database. */
+	public static final String SOURCE_SAMPLE = "项目示例价";
 }

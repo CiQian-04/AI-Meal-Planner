@@ -30,10 +30,17 @@ public class IngredientPriceTools {
 	 *
 	 * <p>Values are representative Chinese supermarket prices in CNY, deliberately small and
 	 * reviewable so the demo output stays believable for a ~100 CNY budget.
+	 *
+	 * <p>This is an instance field on purpose: the application wires a single tool bean, so every
+	 * caller still shares one database, but a test can build its own instance and mutate prices
+	 * without leaking them into the next test.
 	 */
-	private static final Map<String, IngredientPrice> PRICE_DB = new ConcurrentHashMap<>();
+	private final Map<String, IngredientPrice> priceDb = new ConcurrentHashMap<>();
 
-	static {
+	/** Where the officially published wholesale prices come from. */
+	public static final String OFFICIAL_SOURCE = "农业农村部全国农产品批发价格日报";
+
+	{
 		// 蔬菜
 		put("上海青", "500g", 4.00, "蔬菜");
 		put("丝瓜", "500g", 5.00, "蔬菜");
@@ -203,19 +210,55 @@ public class IngredientPriceTools {
 		put("黄油", "200g", 20.00, "乳品");
 	}
 
-	private static void put(String name, String unit, double unitPrice, String category) {
-		PRICE_DB.put(normalize(name), new IngredientPrice(true, name, unit, unitPrice, category, List.of()));
+	private void put(String name, String unit, double unitPrice, String category) {
+		priceDb.put(normalize(name), new IngredientPrice(true, name, unit, unitPrice, category, List.of()));
 	}
 
-	/** Replace a price with an externally published, normalized price. */
-	public void updatePublishedPrice(String name, String unit, double unitPrice, String category,
+	/**
+	 * Publish an officially published wholesale price for an ingredient.
+	 *
+	 * <p>The daily bulletin quotes every product by weight, while the price database sells countable
+	 * goods by the piece. Overwriting a countable pack such as {@code 鸡蛋 10个} with a weight would
+	 * change the unit family of that ingredient, and every dish asking for "3 个" would then cost
+	 * nothing because the amount can no longer be compared with the pack. The official figure is
+	 * therefore only written into the pack price when the existing pack is weighed as well; otherwise
+	 * the pack price and its unit stay untouched and the official figure is kept as a reference.
+	 *
+	 * @param name ingredient name in Chinese, e.g. "鸡蛋"
+	 * @param yuanPerKg published wholesale price in CNY per kilogram
+	 * @param category shopping category the ingredient belongs to
+	 * @param priceDate publication date of the bulletin
+	 */
+	public void publishOfficialPrice(String name, double yuanPerKg, String category,
 			java.time.LocalDate priceDate) {
-		if (name == null || name.isBlank() || unit == null || unit.isBlank() || !Double.isFinite(unitPrice)
-				|| unitPrice <= 0) {
+		if (name == null || name.isBlank() || !Double.isFinite(yuanPerKg) || yuanPerKg <= 0) {
 			return;
 		}
-		PRICE_DB.put(normalize(name), new IngredientPrice(true, name, unit, round(unitPrice), category,
-				List.of(), "农业农村部全国农产品批发价格日报", priceDate == null ? null : priceDate.toString()));
+		String key = normalize(name);
+		String date = priceDate == null ? null : priceDate.toString();
+		IngredientPrice existing = priceDb.get(key);
+
+		if (existing == null) {
+			// A product the sample database does not carry: sell it in the usual 500 g pack.
+			priceDb.put(key, new IngredientPrice(true, name, "500g", round(yuanPerKg / 2.0), category,
+					List.of(), OFFICIAL_SOURCE, date, round(yuanPerKg), date));
+			return;
+		}
+
+		UnitSpec pack = UnitConverter.parse(existing.unit());
+		if (pack.isWeight() && pack.baseSize() > 0) {
+			// The pack is weighed, so a price per kilogram can be expressed in it exactly.
+			double perPack = yuanPerKg * pack.baseSize() / 1000.0;
+			priceDb.put(key, new IngredientPrice(true, existing.name(), existing.unit(), round(perPack),
+					existing.category(), List.of(), OFFICIAL_SOURCE, date, round(yuanPerKg), date));
+		}
+		else {
+			// The pack is counted or measured by volume. Keep it exactly as it is and only remember
+			// the official figure, so no amount of that ingredient ever becomes unpriceable.
+			priceDb.put(key, new IngredientPrice(true, existing.name(), existing.unit(), existing.unitPrice(),
+					existing.category(), List.of(), existing.source(), existing.priceDate(),
+					round(yuanPerKg), date));
+		}
 	}
 
 	private final ObjectMapper objectMapper;
@@ -240,7 +283,7 @@ public class IngredientPriceTools {
 					若找不到完全匹配的食材，会返回 found=false 以及若干相近食材的建议价格。""")
 	public String lookupIngredientPrice(
 			@ToolParam(description = "食材名称，使用中文，例如「鸡胸肉」「番茄」「鸡蛋」", required = true) String name) {
-		IngredientPrice price = PRICE_DB.get(normalize(name));
+		IngredientPrice price = priceDb.get(normalize(name));
 
 		if (price == null) {
 			List<IngredientPrice> alternatives = findSimilar(name);
@@ -266,7 +309,7 @@ public class IngredientPriceTools {
 			@ToolParam(description = "食材名称数组，使用中文，例如 [\"鸡胸肉\", \"番茄\"]", required = true) List<String> names) {
 		List<IngredientPrice> results = new ArrayList<>();
 		for (String name : names == null ? List.<String>of() : names) {
-			IngredientPrice price = PRICE_DB.get(normalize(name));
+			IngredientPrice price = priceDb.get(normalize(name));
 			results.add(price != null ? price : IngredientPrice.notFound(name, findSimilar(name)));
 		}
 		return toJson(results);
@@ -298,7 +341,7 @@ public class IngredientPriceTools {
 				double quantity = parseQuantity(parts[1]);
 				String unit = parts.length > 2 ? parts[2].trim() : "";
 
-				IngredientPrice price = PRICE_DB.get(normalize(name));
+				IngredientPrice price = priceDb.get(normalize(name));
 				double cost = price != null ? costFromPrice(price, quantity, unit) : 0.0;
 				total += cost;
 
@@ -326,7 +369,7 @@ public class IngredientPriceTools {
 	 * the ingredient picker in the UI.
 	 */
 	public List<String> knownIngredientNames() {
-		return PRICE_DB.values().stream().map(IngredientPrice::name).distinct().sorted().toList();
+		return priceDb.values().stream().map(IngredientPrice::name).distinct().sorted().toList();
 	}
 
 	/**
@@ -342,7 +385,7 @@ public class IngredientPriceTools {
 		String target = normalize(name);
 
 		List<Scored> scored = new ArrayList<>();
-		for (IngredientPrice candidate : PRICE_DB.values()) {
+		for (IngredientPrice candidate : priceDb.values()) {
 			int score = similarity(target, normalize(candidate.name()));
 			if (score > 0) {
 				scored.add(new Scored(candidate, score));
@@ -454,7 +497,7 @@ public class IngredientPriceTools {
 	 * @return the price entry, or {@code null} when the ingredient is unknown
 	 */
 	public IngredientPrice lookup(String name) {
-		return PRICE_DB.get(normalize(name));
+		return priceDb.get(normalize(name));
 	}
 
 	/** Parse a numeric string, returning 0 when it is not a number. */

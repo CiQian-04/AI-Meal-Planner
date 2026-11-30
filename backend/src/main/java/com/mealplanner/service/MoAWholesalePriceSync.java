@@ -89,18 +89,16 @@ public class MoAWholesalePriceSync {
 			if (date.equals(lastUpdated)) {
 				return;
 			}
-			List<String> updated = new ArrayList<>();
-			Matcher matcher = PRICE.matcher(body);
-			while (matcher.find()) {
-				Matcher number = NUMBER.matcher(matcher.group(2));
-				if (!number.find()) continue;
-				double yuanPerKg = Double.parseDouble(matcher.group(2).replaceAll("\\s+", ""));
-				String name = matcher.group(1);
-				priceTools.updatePublishedPrice(name, "500g", yuanPerKg / 2.0, category(name), date);
-				updated.add(name);
-			}
-			if (updated.isEmpty()) {
+			List<PublishedPrice> parsed = parsePrices(body);
+			if (parsed.isEmpty()) {
 				throw new IllegalStateException("价格日报未解析到可用的单品价格");
+			}
+			List<String> updated = new ArrayList<>();
+			for (PublishedPrice price : parsed) {
+				// The bulletin quotes by kilogram; the price tool decides whether that can be
+				// expressed in the pack the ingredient is sold in.
+				priceTools.publishOfficialPrice(price.name(), price.yuanPerKg(), category(price.name()), date);
+				updated.add(price.name());
 			}
 			lastUpdated = date;
 			log.info("Imported {} Ministry of Agriculture wholesale prices for {} from {}", updated.size(), date, article);
@@ -109,6 +107,46 @@ public class MoAWholesalePriceSync {
 			// Keep the last known/sample prices when the public site is unavailable or changes format.
 			log.warn("Could not refresh Ministry of Agriculture wholesale prices; keeping existing prices: {}", ex.getMessage());
 		}
+	}
+
+	/**
+	 * One product price as published in the bulletin.
+	 *
+	 * @param name product name, e.g. "猪肉"
+	 * @param yuanPerKg published price in CNY per kilogram
+	 */
+	public record PublishedPrice(String name, double yuanPerKg) {
+	}
+
+	/**
+	 * Extract the single product prices from the text of a bulletin.
+	 *
+	 * <p>Separated from the download so the parsing can be tested without a network round trip.
+	 *
+	 * @param text the bulletin text
+	 * @return every product the bulletin quotes by weight
+	 */
+	public static List<PublishedPrice> parsePrices(String text) {
+		List<PublishedPrice> prices = new ArrayList<>();
+		if (text == null || text.isBlank()) {
+			return prices;
+		}
+		Matcher matcher = PRICE.matcher(text);
+		while (matcher.find()) {
+			Matcher number = NUMBER.matcher(matcher.group(2));
+			if (!number.find()) {
+				continue;
+			}
+			double yuanPerKg;
+			try {
+				yuanPerKg = Double.parseDouble(matcher.group(2).replaceAll("\\s+", ""));
+			}
+			catch (NumberFormatException ex) {
+				continue;
+			}
+			prices.add(new PublishedPrice(matcher.group(1), yuanPerKg));
+		}
+		return prices;
 	}
 
 	private String get(URI uri) throws Exception {
