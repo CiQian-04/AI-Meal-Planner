@@ -1,0 +1,3134 @@
+{
+  "recipes": [
+    {
+      "name": "清炒西兰花",
+      "description": "低卡高纤维，清爽解腻",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "西兰花",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "食用油",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "西兰花掰小朵焯水",
+        "热油爆香蒜片",
+        "下西兰花大火翻炒",
+        "加盐调味出锅"
+      ]
+    },
+    {
+      "name": "香菇滑鸡",
+      "description": "鸡胸肉配香菇，嫩滑少油",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸡胸肉",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "香菇",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "姜",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "鸡胸肉切片用生抽腌10分钟",
+        "香菇切片姜切丝",
+        "热油下姜丝香菇炒香",
+        "下鸡肉炒至变色收汁"
+      ]
+    },
+    {
+      "name": "蒜蓉生菜",
+      "description": "3分钟出锅，解腻神器",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 8,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "生菜",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 8,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "生菜掰开洗净",
+        "蒜末爆香",
+        "大火下生菜",
+        "淋生抽出锅"
+      ]
+    },
+    {
+      "name": "青椒土豆丝",
+      "description": "爽脆下饭的快手素菜",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "土豆",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "name": "青椒",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "食用油",
+          "quantity": 12,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "土豆切细丝泡水去淀粉",
+        "青椒切丝",
+        "热油大火快炒土豆丝",
+        "加青椒调味出锅"
+      ]
+    },
+    {
+      "name": "西红柿鸡蛋汤",
+      "description": "五分钟快手汤，酸鲜开胃",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "西红柿",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 2,
+          "unit": "个"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "食用油",
+          "quantity": 8,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "西红柿切块炒出汁",
+        "加水煮开",
+        "淋入蛋液",
+        "加盐出锅"
+      ]
+    },
+    {
+      "name": "红烧鸡翅",
+      "description": "色泽红亮，甜咸下饭",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 30,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸡翅",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "老抽",
+          "quantity": 8,
+          "unit": "ml"
+        },
+        {
+          "name": "姜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "白糖",
+          "quantity": 8,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "鸡翅划刀焯水",
+        "姜片爆香下鸡翅煎至金黄",
+        "加生抽老抽和糖",
+        "加水没过鸡翅炖20分钟收汁"
+      ]
+    },
+    {
+      "name": "韭菜炒蛋",
+      "description": "春季家常，鲜香嫩滑",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "韭菜",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 3,
+          "unit": "个"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "食用油",
+          "quantity": 12,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "韭菜洗净切段",
+        "鸡蛋打散炒至凝固盛出",
+        "下韭菜大火快炒",
+        "倒回鸡蛋加盐炒匀"
+      ]
+    },
+    {
+      "name": "香菇青菜",
+      "description": "清淡鲜美，营养素菜",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "油菜",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "香菇",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "油菜洗净对半切",
+        "香菇切片",
+        "蒜末爆香先炒香菇",
+        "下油菜加盐炒至断生"
+      ]
+    },
+    {
+      "name": "冬瓜虾仁汤",
+      "description": "清甜鲜美，低脂高蛋白",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 20,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "冬瓜",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "虾仁",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "姜",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "冬瓜去皮切薄片",
+        "虾仁洗净去虾线",
+        "姜片加水煮开下冬瓜",
+        "煮10分钟后下虾仁加盐"
+      ]
+    },
+    {
+      "name": "木耳炒山药",
+      "description": "脆爽清甜，养胃小炒",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "木耳",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "name": "山药",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "食用油",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "木耳提前泡发洗净",
+        "山药去皮切薄片",
+        "蒜末爆香下山药翻炒",
+        "加木耳和盐炒匀出锅"
+      ]
+    },
+    {
+      "name": "芹菜炒香干",
+      "description": "豆香浓郁，家常快手",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "芹菜",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "豆腐",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "name": "食用油",
+          "quantity": 12,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "芹菜洗净切段焯水",
+        "豆腐切条煎至微黄",
+        "下芹菜大火翻炒",
+        "加生抽和盐炒匀"
+      ]
+    },
+    {
+      "name": "西红柿炖牛腩",
+      "description": "酸甜软烂，下饭硬菜",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 60,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "牛腩",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "name": "西红柿",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "洋葱",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "姜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "老抽",
+          "quantity": 8,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "牛腩冷水下锅焯水",
+        "洋葱姜片炒香下番茄炒出汁",
+        "加牛腩和热水炖40分钟",
+        "加老抽调味收汁"
+      ]
+    },
+    {
+      "name": "莲藕排骨汤",
+      "description": "清甜滋润，秋冬养生",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 60,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "莲藕",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "猪排骨",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "姜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "排骨焯水去血沫",
+        "莲藕去皮切滚刀块",
+        "加姜片和水炖50分钟",
+        "出锅前加盐调味"
+      ]
+    },
+    {
+      "name": "清蒸鲈鱼",
+      "description": "鲜嫩少油，原汁原味",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鲈鱼",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "name": "姜",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 12,
+          "unit": "ml"
+        },
+        {
+          "name": "食用油",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "鲈鱼处理干净两面划刀",
+        "铺姜片上锅蒸12分钟",
+        "倒掉盘中腥水",
+        "淋生抽和热油"
+      ]
+    },
+    {
+      "name": "手撕包菜",
+      "description": "干香微辣，饭店味道",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "圆白菜",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "name": "醋",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "食用油",
+          "quantity": 12,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "圆白菜手撕成片洗净沥干",
+        "蒜片爆香",
+        "下包菜大火快炒",
+        "沿锅边淋醋加生抽炒匀"
+      ]
+    },
+    {
+      "name": "玉米排骨汤",
+      "description": "清甜可口，老少皆宜",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 50,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "玉米",
+          "quantity": 2,
+          "unit": "根"
+        },
+        {
+          "name": "猪排骨",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "胡萝卜",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "姜",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "排骨焯水去血沫",
+        "玉米切段胡萝卜切块",
+        "加姜片和水炖40分钟",
+        "出锅前加盐调味"
+      ]
+    },
+    {
+      "name": "蒜蓉粉丝虾",
+      "description": "鲜香入味，宴客硬菜",
+      "category": "main",
+      "staple": "NOODLE",
+      "spicyLevel": "none",
+      "cookingMinutes": 20,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "虾",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "粉丝",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 30,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 12,
+          "unit": "ml"
+        },
+        {
+          "name": "食用油",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "粉丝提前泡软铺盘底",
+        "虾去壳开背去虾线摆上",
+        "蒜蓉用热油炒香铺在虾上",
+        "上锅蒸8分钟淋生抽"
+      ]
+    },
+    {
+      "name": "青椒炒鸡丁",
+      "description": "鲜辣下饭，快手家常",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 20,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸡胸肉",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "name": "青椒",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 12,
+          "unit": "ml"
+        },
+        {
+          "name": "淀粉",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "name": "食用油",
+          "quantity": 12,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "鸡胸肉切丁用生抽淀粉抓匀",
+        "青椒切块",
+        "热油下鸡丁滑炒至变色",
+        "加青椒炒匀出锅"
+      ]
+    },
+    {
+      "name": "海带蛋花汤",
+      "description": "五分钟快手汤，清淡鲜美",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 8,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "海带",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 2,
+          "unit": "个"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "香油",
+          "quantity": 5,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "海带切细丝",
+        "鸡蛋打散",
+        "水烧开下海带煮3分钟淋入蛋液",
+        "加盐和香油出锅"
+      ]
+    },
+    {
+      "name": "蚂蚁上树",
+      "description": "粉丝吸满肉香，经典川菜",
+      "category": "main",
+      "staple": "NOODLE",
+      "spicyLevel": "medium",
+      "cookingMinutes": 20,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "粉丝",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "猪肉馅",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "豆瓣酱",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "大葱",
+          "quantity": 20,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "粉丝温水泡软",
+        "肉馅炒散至出油",
+        "加豆瓣酱和生抽炒香",
+        "加水放粉丝收汁撒葱花"
+      ]
+    },
+    {
+      "name": "凉拌黄瓜",
+      "description": "清爽解腻，三分钟上桌",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 8,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "黄瓜",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 20,
+          "unit": "g"
+        },
+        {
+          "name": "醋",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "香油",
+          "quantity": 8,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "黄瓜拍裂切段",
+        "加盐腌5分钟倒掉水分",
+        "蒜末醋香油调成汁",
+        "倒入黄瓜拌匀"
+      ]
+    },
+    {
+      "name": "南瓜蒸排骨",
+      "description": "香甜软糯，少油健康",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 35,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "猪排骨",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "南瓜",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 12,
+          "unit": "ml"
+        },
+        {
+          "name": "淀粉",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 10,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "排骨斩块用生抽淀粉蒜末腌20分钟",
+        "南瓜去皮切块铺盘底",
+        "排骨摆在南瓜上",
+        "上锅蒸25分钟"
+      ]
+    },
+    {
+      "name": "蒜香西葫芦",
+      "description": "12 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "西葫芦",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "西葫芦切片",
+        "蒜末爆香",
+        "下锅翻炒",
+        "加盐出锅"
+      ]
+    },
+    {
+      "name": "番茄炒蛋",
+      "description": "10 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 10,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "西红柿",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 3,
+          "unit": "个"
+        },
+        {
+          "name": "白糖",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "西红柿切块",
+        "鸡蛋炒熟盛出",
+        "番茄炒出汁",
+        "回锅调味出锅"
+      ]
+    },
+    {
+      "name": "清炒上海青",
+      "description": "8 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 8,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "上海青",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "青菜洗净沥干",
+        "蒜末爆香",
+        "大火快炒",
+        "加盐出锅"
+      ]
+    },
+    {
+      "name": "酸辣土豆丝",
+      "description": "12 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "medium",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "土豆",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "干辣椒",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "米醋",
+          "quantity": 8,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 12,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "土豆切丝泡水",
+        "干辣椒爆香",
+        "下锅大火翻炒",
+        "沿锅边加醋",
+        "加盐出锅"
+      ]
+    },
+    {
+      "name": "地三鲜",
+      "description": "25 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "土豆",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "茄子",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "青椒",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 25,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "土豆茄子切块",
+        "茄子拍粉过油",
+        "土豆煎熟",
+        "青椒炒香",
+        "同锅加生抽调味"
+      ]
+    },
+    {
+      "name": "蒜蓉西兰花",
+      "description": "12 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "西兰花",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "橄榄油",
+          "quantity": 8,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "西兰花焯水",
+        "蒜末炒香",
+        "下锅翻匀",
+        "加盐出锅"
+      ]
+    },
+    {
+      "name": "蚝油生菜",
+      "description": "8 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 8,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "生菜",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "蚝油",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "生菜焯水摆盘",
+        "蒜末爆香",
+        "加蚝油与少量水煮开",
+        "淋汁"
+      ]
+    },
+    {
+      "name": "清炒芦笋虾仁",
+      "description": "15 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "芦笋",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "虾仁",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "橄榄油",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "芦笋切段焯水",
+        "虾仁煎熟",
+        "蒜末爆香",
+        "合炒调味出锅"
+      ]
+    },
+    {
+      "name": "香煎鸡胸肉",
+      "description": "18 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "mild",
+      "cookingMinutes": 18,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸡胸肉",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "黑胡椒粉",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "橄榄油",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "鸡胸肉拍平腌制",
+        "热锅少油",
+        "中小火每面煎4分钟",
+        "醒肉切片"
+      ]
+    },
+    {
+      "name": "黑椒牛柳",
+      "description": "18 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "mild",
+      "cookingMinutes": 18,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "牛肉里脊",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "彩椒",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "洋葱",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "黑胡椒粉",
+          "quantity": 4,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "牛肉切条腌10分钟",
+        "彩椒洋葱切块",
+        "大火滑炒牛肉",
+        "下配菜加黑椒生抽出锅"
+      ]
+    },
+    {
+      "name": "土豆炖牛腩",
+      "description": "60 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 60,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "牛腩",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "name": "土豆",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "胡萝卜",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "洋葱",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "料酒",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "牛腩焯水",
+        "炒香洋葱",
+        "加料酒生抽炖40分钟",
+        "放土豆胡萝卜再炖15分钟",
+        "加盐收汁"
+      ]
+    },
+    {
+      "name": "红烧肉",
+      "description": "55 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 55,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "五花肉",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "name": "白糖",
+          "quantity": 20,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "老抽",
+          "quantity": 8,
+          "unit": "ml"
+        },
+        {
+          "name": "料酒",
+          "quantity": 20,
+          "unit": "ml"
+        },
+        {
+          "name": "姜",
+          "quantity": 10,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "五花肉切块焯水",
+        "炒糖色",
+        "下肉上色",
+        "加料酒生抽老抽",
+        "小火炖45分钟收汁"
+      ]
+    },
+    {
+      "name": "可乐鸡翅",
+      "description": "30 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 30,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸡翅中",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "可乐",
+          "quantity": 300,
+          "unit": "ml"
+        },
+        {
+          "name": "生抽",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "料酒",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "姜",
+          "quantity": 8,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "鸡翅划口焯水",
+        "煎两面微黄",
+        "加可乐生抽料酒",
+        "小火焖20分钟",
+        "大火收汁"
+      ]
+    },
+    {
+      "name": "蒜蓉粉丝蒸虾",
+      "description": "18 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NOODLE",
+      "spicyLevel": "none",
+      "cookingMinutes": 18,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "虾仁",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "粉丝",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 25,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 12,
+          "unit": "ml"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "粉丝泡软垫底",
+        "蒜蓉一半炸香",
+        "虾仁摆面",
+        "淋生抽蒜蓉",
+        "上汽蒸8分钟"
+      ]
+    },
+    {
+      "name": "清蒸龙利鱼",
+      "description": "15 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "龙利鱼柳",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "姜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "大葱",
+          "quantity": 20,
+          "unit": "g"
+        },
+        {
+          "name": "蒸鱼豉油",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "鱼柳改花刀",
+        "姜葱垫底",
+        "上汽蒸8分钟",
+        "倒腥水淋豉油",
+        "浇热油"
+      ]
+    },
+    {
+      "name": "香煎三文鱼",
+      "description": "12 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "mild",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "三文鱼",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "黑胡椒粉",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "name": "柠檬",
+          "quantity": 20,
+          "unit": "个"
+        },
+        {
+          "name": "橄榄油",
+          "quantity": 8,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "三文鱼擦干调味",
+        "热锅下油",
+        "皮面先煎3分钟",
+        "翻面2分钟",
+        "挤柠檬汁"
+      ]
+    },
+    {
+      "name": "虾仁滑蛋",
+      "description": "10 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 10,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "虾仁",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 4,
+          "unit": "个"
+        },
+        {
+          "name": "纯牛奶",
+          "quantity": 20,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 12,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "虾仁煎七成熟",
+        "蛋液加牛奶盐",
+        "回锅小火推炒",
+        "凝固即出锅"
+      ]
+    },
+    {
+      "name": "番茄豆腐汤",
+      "description": "15 分钟家常菜，步骤清晰易操作",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "西红柿",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "嫩豆腐",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 1,
+          "unit": "个"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "香油",
+          "quantity": 3,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "番茄炒出沙",
+        "加水煮开",
+        "下豆腐煮3分钟",
+        "淋蛋液",
+        "调味点香油"
+      ]
+    },
+    {
+      "name": "紫菜蛋花汤",
+      "description": "8 分钟家常菜，步骤清晰易操作",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 8,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "紫菜",
+          "quantity": 5,
+          "unit": "g"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 2,
+          "unit": "个"
+        },
+        {
+          "name": "虾米",
+          "quantity": 5,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "name": "香油",
+          "quantity": 3,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "水开下紫菜虾米",
+        "调味",
+        "淋入蛋液成花",
+        "关火点香油"
+      ]
+    },
+    {
+      "name": "冬瓜排骨汤",
+      "description": "50 分钟家常菜，步骤清晰易操作",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 50,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "排骨",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "冬瓜",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "姜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "料酒",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "排骨焯水",
+        "加姜料酒炖30分钟",
+        "下冬瓜再炖15分钟",
+        "加盐出锅"
+      ]
+    },
+    {
+      "name": "玉米胡萝卜鸡汤",
+      "description": "55 分钟家常菜，步骤清晰易操作",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 55,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸡腿",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "玉米",
+          "quantity": 1,
+          "unit": "根"
+        },
+        {
+          "name": "胡萝卜",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "姜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "鸡腿焯水",
+        "加姜炖25分钟",
+        "放玉米胡萝卜",
+        "再炖20分钟",
+        "加盐"
+      ]
+    },
+    {
+      "name": "西兰花豆腐蛋汤",
+      "description": "15 分钟家常菜，步骤清晰易操作",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "西兰花",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "豆腐",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 2,
+          "unit": "个"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "香油",
+          "quantity": 3,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "西兰花焯水",
+        "水开下豆腐",
+        "淋蛋液",
+        "加西兰花调味点香油"
+      ]
+    },
+    {
+      "name": "口蘑鸡汤",
+      "description": "35 分钟家常菜，步骤清晰易操作",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 35,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸡腿",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "口蘑",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "姜",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "料酒",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "鸡腿焯水",
+        "加姜料酒炖20分钟",
+        "下口蘑炖10分钟",
+        "加盐出锅"
+      ]
+    },
+    {
+      "name": "酸辣汤",
+      "description": "15 分钟家常菜，步骤清晰易操作",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "medium",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "豆腐",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "木耳干",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 2,
+          "unit": "个"
+        },
+        {
+          "name": "香醋",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "黑胡椒粉",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "木耳泡切丝",
+        "水开下豆腐木耳",
+        "调味加醋",
+        "淋蛋液",
+        "撒胡椒粉"
+      ]
+    },
+    {
+      "name": "干贝冬瓜汤",
+      "description": "25 分钟家常菜，步骤清晰易操作",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "干贝",
+          "quantity": 20,
+          "unit": "g"
+        },
+        {
+          "name": "冬瓜",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "name": "姜",
+          "quantity": 5,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "干贝泡软",
+        "冬瓜切块",
+        "水开同煮15分钟",
+        "加盐出锅"
+      ]
+    },
+    {
+      "name": "麻婆豆腐",
+      "description": "18 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "hot",
+      "cookingMinutes": 18,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "嫩豆腐",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "猪肉馅",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "豆瓣酱",
+          "quantity": 20,
+          "unit": "g"
+        },
+        {
+          "name": "花椒",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 8,
+          "unit": "ml"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 18,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "豆腐焯水",
+        "肉末炒散",
+        "下豆瓣酱花椒出红油",
+        "加少量水",
+        "下豆腐轻推收汁"
+      ]
+    },
+    {
+      "name": "家常豆腐",
+      "description": "20 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 20,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "豆腐",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "name": "木耳干",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "青椒",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 12,
+          "unit": "ml"
+        },
+        {
+          "name": "蚝油",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "豆腐切块煎至金黄",
+        "木耳青椒炒香",
+        "下调料水",
+        "回锅豆腐焖3分钟"
+      ]
+    },
+    {
+      "name": "香干芹菜",
+      "description": "12 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "香干",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "芹菜",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 8,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "香干切片",
+        "芹菜切段焯水",
+        "下锅同炒",
+        "加生抽盐出锅"
+      ]
+    },
+    {
+      "name": "千张炒肉丝",
+      "description": "18 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 18,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "千张",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "猪肉里脊",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "name": "青椒",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 12,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "肉丝滑熟",
+        "千张切丝焯水",
+        "青椒炒香",
+        "合炒加生抽出锅"
+      ]
+    },
+    {
+      "name": "腐竹木耳炒蛋",
+      "description": "15 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "腐竹",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "木耳干",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 3,
+          "unit": "个"
+        },
+        {
+          "name": "生抽",
+          "quantity": 8,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "腐竹木耳泡发焯水",
+        "鸡蛋炒熟",
+        "合炒",
+        "调味出锅"
+      ]
+    },
+    {
+      "name": "青椒肉丝",
+      "description": "15 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "猪肉里脊",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "name": "青椒",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "料酒",
+          "quantity": 5,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "肉丝腌10分钟",
+        "滑熟盛出",
+        "青椒炒断生",
+        "回锅调味出锅"
+      ]
+    },
+    {
+      "name": "洋葱炒牛肉",
+      "description": "16 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "mild",
+      "cookingMinutes": 16,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "牛肉里脊",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "洋葱",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "黑胡椒粉",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "牛肉切片腌",
+        "洋葱切丝",
+        "大火炒牛肉",
+        "下洋葱",
+        "加黑椒生抽出锅"
+      ]
+    },
+    {
+      "name": "芹菜炒猪肝",
+      "description": "18 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 18,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "猪肝",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "芹菜",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "料酒",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "生抽",
+          "quantity": 8,
+          "unit": "ml"
+        },
+        {
+          "name": "姜",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 18,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "猪肝切片泡血水",
+        "加料酒姜抓匀",
+        "滑炒至变色",
+        "下芹菜",
+        "调味出锅"
+      ]
+    },
+    {
+      "name": "香辣鸡胗",
+      "description": "20 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "hot",
+      "cookingMinutes": 20,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸡胗",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "干辣椒",
+          "quantity": 5,
+          "unit": "g"
+        },
+        {
+          "name": "花椒",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "name": "料酒",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 20,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "鸡胗焯水切花",
+        "爆香干辣椒花椒",
+        "大火爆炒",
+        "加料酒盐出锅"
+      ]
+    },
+    {
+      "name": "卤味鸡爪",
+      "description": "45 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 45,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸡爪",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 20,
+          "unit": "ml"
+        },
+        {
+          "name": "老抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "料酒",
+          "quantity": 20,
+          "unit": "ml"
+        },
+        {
+          "name": "白糖",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "姜",
+          "quantity": 10,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "鸡爪剪甲焯水",
+        "炒香糖色",
+        "加料酒生抽老抽",
+        "加水卤35分钟",
+        "浸泡入味"
+      ]
+    },
+    {
+      "name": "鸭血豆腐煲",
+      "description": "20 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NONE",
+      "spicyLevel": "medium",
+      "cookingMinutes": 20,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸭血",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "豆腐",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "豆瓣酱",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 8,
+          "unit": "ml"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "鸭血豆腐切块焯水",
+        "豆瓣酱蒜爆香",
+        "加少量水",
+        "下食材焖8分钟"
+      ]
+    },
+    {
+      "name": "清蒸蛋羹",
+      "description": "12 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "鸡蛋",
+          "quantity": 3,
+          "unit": "个"
+        },
+        {
+          "name": "盐",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 5,
+          "unit": "ml"
+        },
+        {
+          "name": "香油",
+          "quantity": 3,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "蛋液加温水盐",
+        "过筛去泡",
+        "盖膜扎孔",
+        "上汽蒸10分钟",
+        "淋生抽香油"
+      ]
+    },
+    {
+      "name": "番茄炖牛腩面",
+      "description": "50 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NOODLE",
+      "spicyLevel": "none",
+      "cookingMinutes": 50,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "牛腩",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "西红柿",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "挂面",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "name": "洋葱",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "牛腩焯水",
+        "番茄洋葱炒软",
+        "加生抽炖40分钟",
+        "煮面",
+        "浇汤"
+      ]
+    },
+    {
+      "name": "葱油拌面",
+      "description": "15 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NOODLE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "挂面",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "name": "大葱",
+          "quantity": 30,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "白糖",
+          "quantity": 5,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 20,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "小葱熬葱油",
+        "加生抽糖成汁",
+        "煮面过水",
+        "拌匀装盘"
+      ]
+    },
+    {
+      "name": "意大利面番茄肉酱",
+      "description": "35 分钟家常菜，步骤清晰易操作",
+      "category": "main",
+      "staple": "NOODLE",
+      "spicyLevel": "mild",
+      "cookingMinutes": 35,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "意大利面",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "name": "猪肉馅",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "name": "西红柿",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "洋葱",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "name": "番茄酱",
+          "quantity": 30,
+          "unit": "g"
+        },
+        {
+          "name": "黑胡椒粉",
+          "quantity": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "煮面留汤",
+        "肉末炒散",
+        "番茄洋葱炒出汁",
+        "加番茄酱黑胡椒",
+        "拌面"
+      ]
+    },
+    {
+      "name": "南瓜小米粥",
+      "description": "30 分钟家常菜，步骤清晰易操作",
+      "category": "soup",
+      "staple": "RICE",
+      "spicyLevel": "none",
+      "cookingMinutes": 30,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "小米",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "name": "南瓜",
+          "quantity": 200,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "小米淘洗",
+        "南瓜切块",
+        "同煮20分钟",
+        "搅至微稠"
+      ]
+    },
+    {
+      "name": "牛奶燕麦粥",
+      "description": "12 分钟家常菜，步骤清晰易操作",
+      "category": "soup",
+      "staple": "RICE",
+      "spicyLevel": "none",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "燕麦片",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "name": "纯牛奶",
+          "quantity": 400,
+          "unit": "ml"
+        },
+        {
+          "name": "蜂蜜",
+          "quantity": 10,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "燕麦加水煮3分钟",
+        "倒入牛奶",
+        "小火2分钟",
+        "关火加蜂蜜"
+      ]
+    },
+    {
+      "name": "芝士焗土豆泥",
+      "description": "25 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "土豆",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "纯牛奶",
+          "quantity": 60,
+          "unit": "ml"
+        },
+        {
+          "name": "黄油",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "name": "芝士片",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "土豆蒸熟压泥",
+        "加黄油牛奶盐",
+        "铺芝士",
+        "180℃烤10分钟"
+      ]
+    },
+    {
+      "name": "蔬菜沙拉",
+      "description": "10 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 10,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "生菜",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "黄瓜",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "玉米",
+          "quantity": 50,
+          "unit": "根"
+        },
+        {
+          "name": "圣女果",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "name": "沙拉酱",
+          "quantity": 20,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "蔬菜洗净沥干",
+        "玉米煮熟剥粒",
+        "切配装盘",
+        "淋沙拉酱"
+      ]
+    },
+    {
+      "name": "白灼秋葵",
+      "description": "10 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 10,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "秋葵",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 12,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "秋葵焯水2分钟",
+        "切蒂摆盘",
+        "淋生抽",
+        "浇蒜油"
+      ]
+    },
+    {
+      "name": "凉拌木耳黄瓜",
+      "description": "15 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 15,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "木耳干",
+          "quantity": 20,
+          "unit": "g"
+        },
+        {
+          "name": "黄瓜",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "香醋",
+          "quantity": 12,
+          "unit": "ml"
+        },
+        {
+          "name": "生抽",
+          "quantity": 8,
+          "unit": "ml"
+        },
+        {
+          "name": "香油",
+          "quantity": 5,
+          "unit": "ml"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 8,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "木耳泡发焯熟",
+        "黄瓜拍块",
+        "加蒜香醋生抽香油",
+        "拌匀冷藏更脆"
+      ]
+    },
+    {
+      "name": "皮蛋豆腐",
+      "description": "8 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 8,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "皮蛋",
+          "quantity": 2,
+          "unit": "枚"
+        },
+        {
+          "name": "嫩豆腐",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "香醋",
+          "quantity": 5,
+          "unit": "ml"
+        },
+        {
+          "name": "香油",
+          "quantity": 3,
+          "unit": "ml"
+        },
+        {
+          "name": "大葱",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "豆腐倒盘切块",
+        "皮蛋切瓣",
+        "淋生抽香醋香油",
+        "撒葱花"
+      ]
+    },
+    {
+      "name": "咸蛋焗南瓜",
+      "description": "25 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "南瓜",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "name": "咸蛋",
+          "quantity": 2,
+          "unit": "枚"
+        },
+        {
+          "name": "黄油",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "盐",
+          "quantity": 1,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "南瓜切块蒸熟",
+        "咸蛋取黄压碎",
+        "黄油炒蛋黄起泡",
+        "裹南瓜"
+      ]
+    },
+    {
+      "name": "香菇油菜",
+      "description": "12 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "香菇",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "上海青",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "蚝油",
+          "quantity": 12,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "香菇切片焯水",
+        "上海青焯水摆盘",
+        "蒜香蚝油成汁",
+        "浇上"
+      ]
+    },
+    {
+      "name": "干煸菜花",
+      "description": "16 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "hot",
+      "cookingMinutes": 16,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "菜花",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "name": "五花肉",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "干辣椒",
+          "quantity": 4,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 8,
+          "unit": "ml"
+        },
+        {
+          "name": "盐",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 12,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "菜花焯水沥干",
+        "五花肉煸出油",
+        "下干辣椒",
+        "大火煸菜花",
+        "调味出锅"
+      ]
+    },
+    {
+      "name": "蒜蓉蒸茄子",
+      "description": "18 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 18,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "茄子",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "name": "大蒜",
+          "quantity": 25,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 12,
+          "unit": "ml"
+        },
+        {
+          "name": "香油",
+          "quantity": 5,
+          "unit": "ml"
+        },
+        {
+          "name": "大葱",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "茄子切条蒸8分钟",
+        "蒜蓉一半炸香",
+        "调生抽汁",
+        "淋茄条撒葱花"
+      ]
+    },
+    {
+      "name": "红烧冬瓜",
+      "description": "18 分钟家常菜，步骤清晰易操作",
+      "category": "side",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 18,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "冬瓜",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "生抽",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "老抽",
+          "quantity": 4,
+          "unit": "ml"
+        },
+        {
+          "name": "白糖",
+          "quantity": 5,
+          "unit": "g"
+        },
+        {
+          "name": "菜籽油",
+          "quantity": 12,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "冬瓜切厚片",
+        "煎至微黄",
+        "加生抽老抽糖",
+        "加水焖8分钟",
+        "收汁"
+      ]
+    },
+    {
+      "name": "丝瓜蛋汤",
+      "description": "12 分钟家常菜，步骤清晰易操作",
+      "category": "soup",
+      "staple": "NONE",
+      "spicyLevel": "none",
+      "cookingMinutes": 12,
+      "servings": 2,
+      "ingredients": [
+        {
+          "name": "丝瓜",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "鸡蛋",
+          "quantity": 2,
+          "unit": "个"
+        },
+        {
+          "name": "盐",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "name": "香油",
+          "quantity": 3,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "丝瓜削皮切块",
+        "水开下丝瓜煮3分钟",
+        "淋蛋液",
+        "调味点香油"
+      ]
+    }
+  ]
+}

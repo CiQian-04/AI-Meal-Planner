@@ -1,0 +1,762 @@
+{
+  "上海青": {
+    "unit": "500g",
+    "unitPrice": 4.0,
+    "category": "蔬菜"
+  },
+  "丝瓜": {
+    "unit": "500g",
+    "unitPrice": 5.0,
+    "category": "蔬菜"
+  },
+  "冬瓜": {
+    "unit": "500g",
+    "unitPrice": 2.6,
+    "category": "蔬菜"
+  },
+  "包菜": {
+    "unit": "1kg",
+    "unitPrice": 5.0,
+    "category": "蔬菜"
+  },
+  "南瓜": {
+    "unit": "500g",
+    "unitPrice": 3.5,
+    "category": "蔬菜"
+  },
+  "圆白菜": {
+    "unit": "500g",
+    "unitPrice": 2.8,
+    "category": "蔬菜"
+  },
+  "土豆": {
+    "unit": "500g",
+    "unitPrice": 2.8,
+    "category": "蔬菜"
+  },
+  "大白菜": {
+    "unit": "1kg",
+    "unitPrice": 4.0,
+    "category": "蔬菜"
+  },
+  "娃娃菜": {
+    "unit": "400g",
+    "unitPrice": 5.8,
+    "category": "蔬菜"
+  },
+  "山药": {
+    "unit": "500g",
+    "unitPrice": 7.0,
+    "category": "蔬菜"
+  },
+  "彩椒": {
+    "unit": "500g",
+    "unitPrice": 8.0,
+    "category": "蔬菜"
+  },
+  "油菜": {
+    "unit": "400g",
+    "unitPrice": 4.0,
+    "category": "蔬菜"
+  },
+  "油麦菜": {
+    "unit": "400g",
+    "unitPrice": 4.2,
+    "category": "蔬菜"
+  },
+  "洋葱": {
+    "unit": "500g",
+    "unitPrice": 2.2,
+    "category": "蔬菜"
+  },
+  "玉米": {
+    "unit": "2根",
+    "unitPrice": 6.0,
+    "category": "蔬菜"
+  },
+  "生菜": {
+    "unit": "300g",
+    "unitPrice": 3.6,
+    "category": "蔬菜"
+  },
+  "番茄": {
+    "unit": "500g",
+    "unitPrice": 4.5,
+    "category": "蔬菜"
+  },
+  "白菜": {
+    "unit": "500g",
+    "unitPrice": 2.9,
+    "category": "蔬菜"
+  },
+  "秋葵": {
+    "unit": "300g",
+    "unitPrice": 8.5,
+    "category": "蔬菜"
+  },
+  "空心菜": {
+    "unit": "400g",
+    "unitPrice": 4.5,
+    "category": "蔬菜"
+  },
+  "竹笋": {
+    "unit": "500g",
+    "unitPrice": 7.5,
+    "category": "蔬菜"
+  },
+  "胡萝卜": {
+    "unit": "500g",
+    "unitPrice": 2.5,
+    "category": "蔬菜"
+  },
+  "芋头": {
+    "unit": "500g",
+    "unitPrice": 5.5,
+    "category": "蔬菜"
+  },
+  "芦笋": {
+    "unit": "200g",
+    "unitPrice": 12.0,
+    "category": "蔬菜"
+  },
+  "芹菜": {
+    "unit": "500g",
+    "unitPrice": 4.2,
+    "category": "蔬菜"
+  },
+  "苦瓜": {
+    "unit": "500g",
+    "unitPrice": 4.8,
+    "category": "蔬菜"
+  },
+  "茄子": {
+    "unit": "500g",
+    "unitPrice": 3.8,
+    "category": "蔬菜"
+  },
+  "茼蒿": {
+    "unit": "400g",
+    "unitPrice": 4.5,
+    "category": "蔬菜"
+  },
+  "莲藕": {
+    "unit": "500g",
+    "unitPrice": 6.5,
+    "category": "蔬菜"
+  },
+  "莴笋": {
+    "unit": "500g",
+    "unitPrice": 3.4,
+    "category": "蔬菜"
+  },
+  "菜花": {
+    "unit": "500g",
+    "unitPrice": 4.8,
+    "category": "蔬菜"
+  },
+  "菠菜": {
+    "unit": "500g",
+    "unitPrice": 5.5,
+    "category": "蔬菜"
+  },
+  "西兰花": {
+    "unit": "500g",
+    "unitPrice": 6.8,
+    "category": "蔬菜"
+  },
+  "西红柿": {
+    "unit": "500g",
+    "unitPrice": 4.5,
+    "category": "蔬菜"
+  },
+  "西葫芦": {
+    "unit": "500g",
+    "unitPrice": 4.0,
+    "category": "蔬菜"
+  },
+  "豆芽": {
+    "unit": "500g",
+    "unitPrice": 2.5,
+    "category": "蔬菜"
+  },
+  "豆角": {
+    "unit": "500g",
+    "unitPrice": 5.2,
+    "category": "蔬菜"
+  },
+  "青椒": {
+    "unit": "500g",
+    "unitPrice": 4.2,
+    "category": "蔬菜"
+  },
+  "韭菜": {
+    "unit": "300g",
+    "unitPrice": 4.5,
+    "category": "蔬菜"
+  },
+  "黄瓜": {
+    "unit": "500g",
+    "unitPrice": 3.2,
+    "category": "蔬菜"
+  },
+  "圣女果": {
+    "unit": "250g",
+    "unitPrice": 6.0,
+    "category": "蔬菜"
+  },
+  "柠檬": {
+    "unit": "1个",
+    "unitPrice": 3.0,
+    "category": "蔬菜"
+  },
+  "口蘑": {
+    "unit": "250g",
+    "unitPrice": 8.0,
+    "category": "菌菇"
+  },
+  "平菇": {
+    "unit": "500g",
+    "unitPrice": 5.5,
+    "category": "菌菇"
+  },
+  "木耳": {
+    "unit": "100g",
+    "unitPrice": 6.0,
+    "category": "菌菇"
+  },
+  "木耳干": {
+    "unit": "50g",
+    "unitPrice": 10.0,
+    "category": "菌菇"
+  },
+  "杏鲍菇": {
+    "unit": "300g",
+    "unitPrice": 7.0,
+    "category": "菌菇"
+  },
+  "白玉菇": {
+    "unit": "150g",
+    "unitPrice": 6.0,
+    "category": "菌菇"
+  },
+  "蟹味菇": {
+    "unit": "150g",
+    "unitPrice": 6.0,
+    "category": "菌菇"
+  },
+  "金针菇": {
+    "unit": "300g",
+    "unitPrice": 4.5,
+    "category": "菌菇"
+  },
+  "香菇": {
+    "unit": "500g",
+    "unitPrice": 7.9,
+    "category": "菌菇"
+  },
+  "五花肉": {
+    "unit": "500g",
+    "unitPrice": 22.0,
+    "category": "肉禽"
+  },
+  "午餐肉": {
+    "unit": "340g",
+    "unitPrice": 15.0,
+    "category": "肉禽"
+  },
+  "培根": {
+    "unit": "200g",
+    "unitPrice": 12.0,
+    "category": "肉禽"
+  },
+  "排骨": {
+    "unit": "500g",
+    "unitPrice": 35.0,
+    "category": "肉禽"
+  },
+  "火腿": {
+    "unit": "200g",
+    "unitPrice": 12.0,
+    "category": "肉禽"
+  },
+  "火腿肠": {
+    "unit": "150g",
+    "unitPrice": 4.0,
+    "category": "肉禽"
+  },
+  "牛排": {
+    "unit": "200g",
+    "unitPrice": 35.0,
+    "category": "肉禽"
+  },
+  "牛肉": {
+    "unit": "500g",
+    "unitPrice": 35.0,
+    "category": "肉禽"
+  },
+  "牛肉里脊": {
+    "unit": "500g",
+    "unitPrice": 45.0,
+    "category": "肉禽"
+  },
+  "牛肉馅": {
+    "unit": "500g",
+    "unitPrice": 35.0,
+    "category": "肉禽"
+  },
+  "牛腩": {
+    "unit": "500g",
+    "unitPrice": 42.0,
+    "category": "肉禽"
+  },
+  "猪排骨": {
+    "unit": "500g",
+    "unitPrice": 32.0,
+    "category": "肉禽"
+  },
+  "猪肉里脊": {
+    "unit": "500g",
+    "unitPrice": 22.0,
+    "category": "肉禽"
+  },
+  "猪肉馅": {
+    "unit": "500g",
+    "unitPrice": 22.0,
+    "category": "肉禽"
+  },
+  "猪肝": {
+    "unit": "250g",
+    "unitPrice": 10.0,
+    "category": "肉禽"
+  },
+  "猪里脊": {
+    "unit": "500g",
+    "unitPrice": 19.9,
+    "category": "肉禽"
+  },
+  "羊肉": {
+    "unit": "500g",
+    "unitPrice": 45.0,
+    "category": "肉禽"
+  },
+  "羊肉卷": {
+    "unit": "500g",
+    "unitPrice": 35.0,
+    "category": "肉禽"
+  },
+  "鸡爪": {
+    "unit": "500g",
+    "unitPrice": 15.0,
+    "category": "肉禽"
+  },
+  "鸡翅": {
+    "unit": "500g",
+    "unitPrice": 18.0,
+    "category": "肉禽"
+  },
+  "鸡翅中": {
+    "unit": "500g",
+    "unitPrice": 25.0,
+    "category": "肉禽"
+  },
+  "鸡胗": {
+    "unit": "300g",
+    "unitPrice": 12.0,
+    "category": "肉禽"
+  },
+  "鸡胸肉": {
+    "unit": "500g",
+    "unitPrice": 9.9,
+    "category": "肉禽"
+  },
+  "鸡腿": {
+    "unit": "500g",
+    "unitPrice": 12.5,
+    "category": "肉禽"
+  },
+  "鸭肉": {
+    "unit": "500g",
+    "unitPrice": 16.0,
+    "category": "肉禽"
+  },
+  "鸭腿": {
+    "unit": "500g",
+    "unitPrice": 18.0,
+    "category": "肉禽"
+  },
+  "冻豆腐": {
+    "unit": "400g",
+    "unitPrice": 6.0,
+    "category": "蛋豆"
+  },
+  "千张": {
+    "unit": "200g",
+    "unitPrice": 6.0,
+    "category": "蛋豆"
+  },
+  "咸蛋": {
+    "unit": "4枚",
+    "unitPrice": 8.0,
+    "category": "蛋豆"
+  },
+  "嫩豆腐": {
+    "unit": "400g",
+    "unitPrice": 4.0,
+    "category": "蛋豆"
+  },
+  "皮蛋": {
+    "unit": "4枚",
+    "unitPrice": 8.0,
+    "category": "蛋豆"
+  },
+  "腐竹": {
+    "unit": "100g",
+    "unitPrice": 8.0,
+    "category": "蛋豆"
+  },
+  "豆皮": {
+    "unit": "150g",
+    "unitPrice": 5.0,
+    "category": "蛋豆"
+  },
+  "豆腐": {
+    "unit": "400g",
+    "unitPrice": 3.5,
+    "category": "蛋豆"
+  },
+  "香干": {
+    "unit": "200g",
+    "unitPrice": 6.0,
+    "category": "蛋豆"
+  },
+  "鸡蛋": {
+    "unit": "10个",
+    "unitPrice": 8.5,
+    "category": "蛋豆"
+  },
+  "鸭血": {
+    "unit": "300g",
+    "unitPrice": 5.0,
+    "category": "蛋豆"
+  },
+  "鹌鹑蛋": {
+    "unit": "10枚",
+    "unitPrice": 15.0,
+    "category": "蛋豆"
+  },
+  "三文鱼": {
+    "unit": "250g",
+    "unitPrice": 45.0,
+    "category": "水产"
+  },
+  "带鱼": {
+    "unit": "500g",
+    "unitPrice": 22.0,
+    "category": "水产"
+  },
+  "干贝": {
+    "unit": "50g",
+    "unitPrice": 25.0,
+    "category": "水产"
+  },
+  "海带": {
+    "unit": "300g",
+    "unitPrice": 5.0,
+    "category": "水产"
+  },
+  "紫菜": {
+    "unit": "10g",
+    "unitPrice": 8.0,
+    "category": "水产"
+  },
+  "草鱼": {
+    "unit": "500g",
+    "unitPrice": 14.0,
+    "category": "水产"
+  },
+  "虾": {
+    "unit": "500g",
+    "unitPrice": 30.0,
+    "category": "水产"
+  },
+  "虾仁": {
+    "unit": "250g",
+    "unitPrice": 26.0,
+    "category": "水产"
+  },
+  "虾米": {
+    "unit": "50g",
+    "unitPrice": 15.0,
+    "category": "水产"
+  },
+  "蛤蜊": {
+    "unit": "500g",
+    "unitPrice": 12.0,
+    "category": "水产"
+  },
+  "鱿鱼": {
+    "unit": "300g",
+    "unitPrice": 18.0,
+    "category": "水产"
+  },
+  "鲈鱼": {
+    "unit": "500g",
+    "unitPrice": 28.0,
+    "category": "水产"
+  },
+  "龙利鱼柳": {
+    "unit": "500g",
+    "unitPrice": 20.0,
+    "category": "水产"
+  },
+  "大米": {
+    "unit": "500g",
+    "unitPrice": 2.8,
+    "category": "粮油"
+  },
+  "小米": {
+    "unit": "500g",
+    "unitPrice": 6.0,
+    "category": "粮油"
+  },
+  "年糕": {
+    "unit": "400g",
+    "unitPrice": 7.0,
+    "category": "粮油"
+  },
+  "意大利面": {
+    "unit": "500g",
+    "unitPrice": 8.0,
+    "category": "粮油"
+  },
+  "挂面": {
+    "unit": "500g",
+    "unitPrice": 5.2,
+    "category": "粮油"
+  },
+  "春饼": {
+    "unit": "10张",
+    "unitPrice": 6.0,
+    "category": "粮油"
+  },
+  "燕麦": {
+    "unit": "500g",
+    "unitPrice": 8.0,
+    "category": "粮油"
+  },
+  "燕麦片": {
+    "unit": "500g",
+    "unitPrice": 10.0,
+    "category": "粮油"
+  },
+  "粉丝": {
+    "unit": "200g",
+    "unitPrice": 4.8,
+    "category": "粮油"
+  },
+  "糙米": {
+    "unit": "500g",
+    "unitPrice": 4.5,
+    "category": "粮油"
+  },
+  "花卷": {
+    "unit": "10个",
+    "unitPrice": 10.0,
+    "category": "粮油"
+  },
+  "面条": {
+    "unit": "500g",
+    "unitPrice": 4.5,
+    "category": "粮油"
+  },
+  "面粉": {
+    "unit": "1kg",
+    "unitPrice": 6.0,
+    "category": "粮油"
+  },
+  "饺子皮": {
+    "unit": "500g",
+    "unitPrice": 8.5,
+    "category": "粮油"
+  },
+  "馒头": {
+    "unit": "10个",
+    "unitPrice": 10.0,
+    "category": "粮油"
+  },
+  "大葱": {
+    "unit": "200g",
+    "unitPrice": 3.5,
+    "category": "调味"
+  },
+  "大蒜": {
+    "unit": "100g",
+    "unitPrice": 3.5,
+    "category": "调味"
+  },
+  "姜": {
+    "unit": "100g",
+    "unitPrice": 3.0,
+    "category": "调味"
+  },
+  "孜然粉": {
+    "unit": "50g",
+    "unitPrice": 6.0,
+    "category": "调味"
+  },
+  "干辣椒": {
+    "unit": "50g",
+    "unitPrice": 6.0,
+    "category": "调味"
+  },
+  "料酒": {
+    "unit": "500ml",
+    "unitPrice": 9.5,
+    "category": "调味"
+  },
+  "橄榄油": {
+    "unit": "500ml",
+    "unitPrice": 35.0,
+    "category": "调味"
+  },
+  "沙拉酱": {
+    "unit": "200g",
+    "unitPrice": 10.0,
+    "category": "调味"
+  },
+  "淀粉": {
+    "unit": "200g",
+    "unitPrice": 3.5,
+    "category": "调味"
+  },
+  "生抽": {
+    "unit": "500ml",
+    "unitPrice": 7.5,
+    "category": "调味"
+  },
+  "番茄酱": {
+    "unit": "200g",
+    "unitPrice": 5.0,
+    "category": "调味"
+  },
+  "白糖": {
+    "unit": "500g",
+    "unitPrice": 5.0,
+    "category": "调味"
+  },
+  "盐": {
+    "unit": "500g",
+    "unitPrice": 2.5,
+    "category": "调味"
+  },
+  "米醋": {
+    "unit": "500ml",
+    "unitPrice": 6.0,
+    "category": "调味"
+  },
+  "老抽": {
+    "unit": "500ml",
+    "unitPrice": 8.0,
+    "category": "调味"
+  },
+  "胡椒粉": {
+    "unit": "100g",
+    "unitPrice": 8.0,
+    "category": "调味"
+  },
+  "芝麻酱": {
+    "unit": "200g",
+    "unitPrice": 12.0,
+    "category": "调味"
+  },
+  "花椒": {
+    "unit": "100g",
+    "unitPrice": 12.0,
+    "category": "调味"
+  },
+  "花生油": {
+    "unit": "1L",
+    "unitPrice": 25.0,
+    "category": "调味"
+  },
+  "菜籽油": {
+    "unit": "1L",
+    "unitPrice": 18.0,
+    "category": "调味"
+  },
+  "蚝油": {
+    "unit": "500g",
+    "unitPrice": 13.0,
+    "category": "调味"
+  },
+  "蜂蜜": {
+    "unit": "500g",
+    "unitPrice": 25.0,
+    "category": "调味"
+  },
+  "豆瓣酱": {
+    "unit": "500g",
+    "unitPrice": 12.0,
+    "category": "调味"
+  },
+  "醋": {
+    "unit": "500ml",
+    "unitPrice": 6.5,
+    "category": "调味"
+  },
+  "食用油": {
+    "unit": "500ml",
+    "unitPrice": 9.9,
+    "category": "调味"
+  },
+  "香油": {
+    "unit": "250ml",
+    "unitPrice": 11.0,
+    "category": "调味"
+  },
+  "香醋": {
+    "unit": "500ml",
+    "unitPrice": 8.0,
+    "category": "调味"
+  },
+  "黄豆酱": {
+    "unit": "500g",
+    "unitPrice": 10.0,
+    "category": "调味"
+  },
+  "黑胡椒粉": {
+    "unit": "50g",
+    "unitPrice": 8.0,
+    "category": "调味"
+  },
+  "可乐": {
+    "unit": "330ml",
+    "unitPrice": 3.0,
+    "category": "调味"
+  },
+  "蒸鱼豉油": {
+    "unit": "500ml",
+    "unitPrice": 10.0,
+    "category": "调味"
+  },
+  "纯牛奶": {
+    "unit": "1L",
+    "unitPrice": 10.0,
+    "category": "乳品"
+  },
+  "芝士片": {
+    "unit": "200g",
+    "unitPrice": 18.0,
+    "category": "乳品"
+  },
+  "酸奶": {
+    "unit": "500g",
+    "unitPrice": 10.0,
+    "category": "乳品"
+  },
+  "黄油": {
+    "unit": "200g",
+    "unitPrice": 20.0,
+    "category": "乳品"
+  }
+}

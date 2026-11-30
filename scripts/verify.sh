@@ -63,7 +63,9 @@ check $? "mock server 已就绪"
 
 step "启动后端 (:$BACKEND_PORT)"
 # Release Please bumps the version in pom.xml, so the jar name changes with every release.
-JAR="$(find "$ROOT/backend/target" -maxdepth 1 -name 'meal-planner-backend-*.jar' ! -name 'original-*' | head -n 1)"
+# Pick the newest jar: `find | head -n 1` is not ordered, so a stale jar left in target/
+# would be started instead of the one just built.
+JAR="$(ls -t "$ROOT/backend"/target/meal-planner-backend-*.jar 2>/dev/null | grep -v '/original-' | head -n 1)"
 [[ -n "$JAR" ]] || { echo "backend jar not found; run mvn package first"; exit 1; }
 java -Dfile.encoding=UTF-8 -jar "$JAR" \
   --server.port="$BACKEND_PORT" \
@@ -161,6 +163,53 @@ import sys
 values = [float(v) for v in sys.argv[1:4]]
 print(0 if max(values) - min(values) <= 0.05 else 1)" "$plain_cost" "$pack_cost" "$kg_cost")
 check "$same" "三种计量写法算出的采购成本一致"
+
+step "菜谱库的用量是权威值，模型改不坏"
+python - "$WIN_OUT/plan-kg.json" "$ROOT/backend/src/main/resources/data/recipes.json" <<'PY'
+import json, sys
+
+COUNT_UNITS = {"个", "只", "枚", "颗", "根", "片", "张", "块", "条", "瓣", "棵", "头", "包"}
+
+def canonical(unit):
+    """计数单位会被归一化成「个」，重量与体积保持原样。"""
+    return "个" if unit in COUNT_UNITS else unit
+
+plan = json.load(open(sys.argv[1], encoding="utf-8"))["plan"]
+library = {r["name"]: r for r in json.load(open(sys.argv[2], encoding="utf-8"))["recipes"]}
+
+ok = True
+checked = 0
+for day in plan["days"]:
+    for meal in day["meals"]:
+        template = library.get(meal["name"])
+        if template is None:
+            print(f"  [FAIL] 菜品 {meal['name']} 不在菜谱库里")
+            ok = False
+            continue
+        expected = {i["name"]: (i["quantity"], canonical(i["unit"])) for i in template["ingredients"]}
+        actual = {i["name"]: (i["quantity"], canonical(i["unit"])) for i in meal["ingredients"]}
+        for name, (quantity, unit) in expected.items():
+            if name not in actual:
+                print(f"  [FAIL] {meal['name']} 缺少食材 {name}")
+                ok = False
+                continue
+            got_quantity, got_unit = actual[name]
+            if abs(got_quantity - quantity) > 0.01 or got_unit != unit:
+                print(f"  [FAIL] {meal['name']} 的 {name} 应为 {quantity}{unit}，实际 {got_quantity}{got_unit}")
+                ok = False
+        checked += 1
+
+names = [m["name"] for day in plan["days"] for m in day["meals"]]
+if len(names) != len(set(names)):
+    print(f"  [FAIL] 菜单里有重复菜名: {names}")
+    ok = False
+else:
+    print(f"  [PASS] {len(names)} 道菜互不重复")
+
+print(f"  [{'PASS' if ok else 'FAIL'}] {checked} 道菜的用量与菜谱库一致（模型无法篡改）")
+sys.exit(0 if ok else 1)
+PY
+check $? "菜谱库用量为权威值"
 
 step "GET /api/v1/prices/catalog"
 code=$(curl -s --max-time 20 -o "$OUT/catalog.json" -w '%{http_code}' "http://127.0.0.1:$BACKEND_PORT/api/v1/prices/catalog")

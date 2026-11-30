@@ -2,6 +2,7 @@ package com.mealplanner;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mealplanner.model.PlanRequest;
 import com.mealplanner.model.PlanResponse;
 import com.mealplanner.service.MealPlanService;
@@ -100,7 +101,17 @@ class FunctionCallingIntegrationTests {
 		// Costs came from the tool result, so they are real numbers.
 		assertThat(response.plan().estimatedShoppingCost()).isGreaterThan(0);
 		assertThat(response.shoppingList()).isNotEmpty();
-		assertThat(response.shoppingList().stream().map(item -> item.name())).contains("番茄");
+
+		// Every line of the shopping list must come from a dish of the library, because the
+		// backend decides the dishes and their amounts.
+		var library = new com.mealplanner.service.RecipeLibrary(new ObjectMapper());
+		var libraryIngredients = response.plan().days().stream()
+				.flatMap(day -> day.meals().stream())
+				.flatMap(meal -> meal.ingredients().stream())
+				.map(ingredient -> ingredient.name())
+				.collect(java.util.stream.Collectors.toSet());
+		assertThat(response.shoppingList().stream().map(item -> item.name()).toList())
+				.allSatisfy(name -> assertThat(libraryIngredients).contains(name));
 	}
 
 	@Test
@@ -111,15 +122,34 @@ class FunctionCallingIntegrationTests {
 		PlanResponse response = mealPlanService.plan(new PlanRequest(3, true, 100.0, 3, 2,
 				List.of(), List.of()));
 
-		var tomato = response.shoppingList().stream()
-				.filter(item -> item.name().equals("番茄"))
+		// 盐 appears in two library dishes, so the merged quantity must exceed a single use.
+		var salt = response.shoppingList().stream()
+				.filter(item -> item.name().equals("盐"))
 				.findFirst()
 				.orElseThrow();
 
-		// 番茄 appears in more than one recipe, so the merged quantity must exceed a single use.
-		assertThat(tomato.quantity()).isGreaterThan(300.0);
-		assertThat(tomato.usedIn()).isNotEmpty();
-		assertThat(tomato.estimatedCost()).isGreaterThan(0);
+		assertThat(salt.quantity()).isGreaterThan(3.0);
+		assertThat(salt.usedIn()).isNotEmpty();
+		assertThat(salt.estimatedCost()).isGreaterThan(0);
+	}
+
+	@Test
+	@DisplayName("菜单里的菜名不重复，且都来自菜谱库")
+	void planHasNoRepeatedDishes() {
+		stub.reset();
+
+		PlanResponse response = mealPlanService.plan(new PlanRequest(3, true, 100.0, 3, 2,
+				List.of(), List.of()));
+
+		var names = response.plan().days().stream()
+				.flatMap(day -> day.meals().stream())
+				.map(meal -> meal.name())
+				.toList();
+
+		assertThat(names).doesNotHaveDuplicates();
+		assertThat(names).allSatisfy(name ->
+				assertThat(new com.mealplanner.service.RecipeLibrary(new ObjectMapper())
+						.findByName(name)).as("菜品 %s 应来自菜谱库", name).isNotNull());
 	}
 
 	@Test

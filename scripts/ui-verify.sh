@@ -43,7 +43,9 @@ done
 
 echo "==> backend on :$BACKEND_PORT"
 # Release Please bumps the version in pom.xml, so the jar name changes with every release.
-JAR="$(find "$ROOT/backend/target" -maxdepth 1 -name 'meal-planner-backend-*.jar' ! -name 'original-*' | head -n 1)"
+# Pick the newest jar: `find | head -n 1` is not ordered, so a stale jar left in target/
+# would be started instead of the one just built.
+JAR="$(ls -t "$ROOT/backend"/target/meal-planner-backend-*.jar 2>/dev/null | grep -v '/original-' | head -n 1)"
 [[ -n "$JAR" ]] || { echo "backend jar not found; run mvn package first"; exit 1; }
 java -Dfile.encoding=UTF-8 -jar "$JAR" \
   --server.port="$BACKEND_PORT" \

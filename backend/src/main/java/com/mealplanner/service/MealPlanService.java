@@ -1,8 +1,11 @@
 package com.mealplanner.service;
 
+import com.mealplanner.model.DayPlan;
 import com.mealplanner.model.MealPlan;
 import com.mealplanner.model.PlanRequest;
 import com.mealplanner.model.PlanResponse;
+import com.mealplanner.model.Recipe;
+import com.mealplanner.model.RecipeTemplate;
 import com.mealplanner.model.ShoppingItem;
 import com.mealplanner.tool.ToolCallRecordingAdvisor;
 import java.util.ArrayList;
@@ -42,16 +45,25 @@ public class MealPlanService {
 	private final ChatClient plainChatClient;
 	private final ShoppingListService shoppingListService;
 	private final QuantityNormalizer quantityNormalizer;
+	private final RecipeLibrary recipeLibrary;
+	private final RecipeBinder recipeBinder;
+	private final MenuPlanner menuPlanner;
 	private final BeanOutputConverter<MealPlan> outputConverter = new BeanOutputConverter<>(MealPlan.class);
 
 	public MealPlanService(@Qualifier("chatClient") ChatClient chatClient,
 			@Qualifier("plainChatClient") ChatClient plainChatClient,
 			ShoppingListService shoppingListService,
-			QuantityNormalizer quantityNormalizer) {
+			QuantityNormalizer quantityNormalizer,
+			RecipeLibrary recipeLibrary,
+			RecipeBinder recipeBinder,
+			MenuPlanner menuPlanner) {
 		this.chatClient = chatClient;
 		this.plainChatClient = plainChatClient;
 		this.shoppingListService = shoppingListService;
 		this.quantityNormalizer = quantityNormalizer;
+		this.recipeLibrary = recipeLibrary;
+		this.recipeBinder = recipeBinder;
+		this.menuPlanner = menuPlanner;
 	}
 
 	public PlanResponse plan(PlanRequest request) {
@@ -76,6 +88,13 @@ public class MealPlanService {
 		// them without repeating the wiring here.
 		ToolCallRecordingAdvisor.reset();
 
+		// The dishes of this plan. The backend picks them because it is the only place that knows
+		// what they cost: the model may not invent dishes any more, so the budget has to be
+		// respected here.
+		List<RecipeTemplate> eligible = recipeLibrary.eligible(request);
+		MenuPlanner.Menu menu = menuPlanner.select(request, eligible);
+		List<RecipeTemplate> chosen = menu.dishes();
+
 		String user = userPrompt(request);
 		if (attempt > 1) {
 			user += "\n\n重要：上一步没有拿到合法 JSON。这次严格只输出一个 JSON 对象，"
@@ -84,7 +103,7 @@ public class MealPlanService {
 		// Keep the generated JSON schema in the system prompt, but read the raw text ourselves
 		// so reasoning models that prepend a sentence can still be parsed.
 		CallResponseSpec spec = chatClient.prompt()
-				.system(systemPrompt(request) + "\n\n" + outputConverter.getFormat())
+				.system(systemPrompt(request, chosen) + "\n\n" + outputConverter.getFormat())
 				.user(user)
 				.call();
 
@@ -104,7 +123,7 @@ public class MealPlanService {
 			String enrichedUser = user + "\n\n已查到的真实价格：\n" + formatInvocations(invocations)
 					+ "\n\n严禁再调用任何工具。直接输出完整菜单 JSON。";
 			String fallback = plainChatClient.prompt()
-					.system(systemPrompt(request) + "\n\n" + outputConverter.getFormat())
+					.system(systemPrompt(request, chosen) + "\n\n" + outputConverter.getFormat())
 					.user(enrichedUser)
 					.call()
 					.content();
@@ -114,9 +133,15 @@ public class MealPlanService {
 			throw new EmptyModelResponseException("模型返回的菜单为空");
 		}
 
+		// Pull the plan back onto the dishes the backend chose: anything the model made up, or
+		// that repeats one already used, is swapped for a chosen dish, and every dish gets the
+		// authored amounts.
+		MealPlan bound = recipeBinder.bind(plan, chosen, request.servingsOrDefault());
+		bound = recipeBinder.complete(bound, chosen, request.mealsPerDayOrDefault(), request.servingsOrDefault());
+
 		// The model writes quantities in whatever convention it feels like; normalise them before
 		// anything is merged or priced, so every later number is built on a real amount.
-		MealPlan normalized = quantityNormalizer.normalize(plan);
+		MealPlan normalized = quantityNormalizer.normalize(bound);
 		ShoppingListService.ShoppingList shopping = shoppingListService.buildDetailed(normalized);
 		double shoppingCost = shopping.exactCost();
 		double packCost = shopping.packCost();
@@ -130,11 +155,22 @@ public class MealPlanService {
 				rewriteTips(normalized.tips(), shoppingCost, packCost),
 				invocations.stream().map(PlanResponse.ToolInvocation::tool).distinct().toList());
 
-		log.info("Generated plan for {} days, budget {} CNY, shopping cost {} CNY, pack cost {} CNY, {} tool calls",
-				request.daysOrDefault(), request.budget(), shoppingCost, packCost, invocations.size());
+		log.info("Generated plan for {} days, budget {} CNY, shopping cost {} CNY, pack cost {} CNY, {} tool calls, "
+						+ "{} of {} chosen dishes used, portions {}%",
+				request.daysOrDefault(), request.budget(), shoppingCost, packCost, invocations.size(),
+				distinctDishCount(enriched.days()), chosen.size(), Math.round(menu.portionScale() * 100));
 
 		return new PlanResponse(enriched, shopping.items(), invocations, request, packCost,
 				priceSourceSummary(shopping.items()));
+	}
+
+	/** How many different dishes the plan contains; used for the log line. */
+	private static int distinctDishCount(List<DayPlan> days) {
+		return (int) days.stream()
+				.flatMap(day -> day.meals().stream())
+				.map(Recipe::name)
+				.distinct()
+				.count();
 	}
 
 	/**
@@ -361,7 +397,7 @@ public class MealPlanService {
 				.toList();
 	}
 
-	private String systemPrompt(PlanRequest request) {
+	private String systemPrompt(PlanRequest request, List<RecipeTemplate> pool) {
 		StringBuilder sb = new StringBuilder();
 		sb.append("""
 				你是一位专业的家庭菜谱规划师。你的任务是根据用户的预算、天数和口味限制，规划出可执行的家庭菜单。
@@ -393,6 +429,18 @@ public class MealPlanService {
 				- 调料直接写克或毫升（例如 盐 3、生抽 15、食用油 20），不要写 0.003 这种千克数值。
 				- description 只描述这道菜本身（例如"金黄酥软、咸香下饭"），不要写成调味说明或操作步骤。
 				""");
+		if (pool != null && !pool.isEmpty()) {
+			sb.append("本次菜单（已经替你选好并算过预算，只允许使用下面这几道菜，不要自创菜名，也不要重复）：\n");
+			sb.append(recipeLibrary.digest(pool));
+			sb.append("\n");
+			sb.append("写菜单的要求：\n");
+			sb.append("- 把上面这几道菜全部用上，每道菜只出现一次，并安排到这 ")
+					.append(request.daysOrDefault()).append(" 天里，每天 ")
+					.append(request.mealsPerDayOrDefault()).append(" 道。\n");
+			sb.append("- 食材与用量直接照抄清单里给出的数值，不要改动。\n");
+			sb.append("- 步骤可以结合清单里的食材自己写得更贴合，但不要改动食材种类。\n");
+			sb.append("- description 写这道菜本身的卖点（一句话），不要写成调味说明或操作步骤。\n");
+		}
 		return sb.toString();
 	}
 

@@ -58,7 +58,8 @@ try {
   console.log('=== 打开首页 ===')
   await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 30000 })
   await page.screenshot({ path: join(OUT_DIR, '01-home.png'), fullPage: true })
-  check(await page.locator('h1').innerText() === 'AI 菜谱规划师', '首页标题正确')
+  check((await page.title()) === 'AI 菜谱规划师', '浏览器标签标题正确')
+  check((await page.locator('h1').innerText()).includes('一日三餐'), '首页主标题正确')
 
   console.log('=== 填写规划条件 ===')
   await page.fill('#days', '3')

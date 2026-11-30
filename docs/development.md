@@ -55,18 +55,53 @@ mvn spring-boot:run       # 本地启动
 
 每日同步可通过 `mealplanner.prices.moa-sync.enabled=false` 关闭。数据来源：<https://scs.moa.gov.cn/jcyj/>。
 
-示例价维护位置：
+示例价维护位置：`backend/src/main/resources/data/prices.json`，一个食材一条：
 
-```java
-static {
-    put("鸡胸肉", "500g", 9.90, "肉类");
-    //   名称      计价单位   单价    分类
+```json
+"鸡胸肉": { "unit": "500g", "unitPrice": 9.90, "category": "肉禽" }
+```
+
+三个字段分别是：计价单位（如 `500g`、`10个`）、单价（元）、购物分类。
+
+离线 mock 服务读的是同一个文件，所以改完价格两边一起变，不会出现「线上一个价、测试另一个价」。
+
+### 添加新的菜品 {#add-a-dish}
+
+菜谱库在 `backend/src/main/resources/data/recipes.json`，加菜只要往 `recipes` 数组里加一条：
+
+```json
+{
+  "name": "清炒西兰花",
+  "description": "低卡高纤维，清爽解腻",
+  "category": "side",
+  "staple": "NONE",
+  "spicyLevel": "none",
+  "cookingMinutes": 12,
+  "servings": 2,
+  "ingredients": [
+    { "name": "西兰花", "quantity": 250, "unit": "g" },
+    { "name": "大蒜", "quantity": 10, "unit": "g" }
+  ],
+  "steps": ["西兰花掰小朵焯水", "热油爆香蒜片", "下西兰花大火翻炒"]
 }
 ```
 
-四个参数分别是：食材名、计价单位（如 `500g`、`10个`）、单价（元）、购物分类。
+字段说明：
 
-改完记得同步更新 mock 服务的价目表 `tools/mock_openai_server.py`，否则离线模式下价格会不一致。
+| 字段 | 取值 | 说明 |
+| --- | --- | --- |
+| `name` | 中文菜名 | 不能与已有菜重名 |
+| `category` | `main` / `side` / `soup` | 主菜 / 配菜 / 汤 |
+| `staple` | `NONE` / `RICE` / `NOODLES` | 是否带米饭类或面食类主食，决定「主食偏好」如何过滤 |
+| `spicyLevel` | `none` / `mild` / `medium` / `hot` | 用户勾了「不吃辣」时只有 `none` 的菜会被选 |
+| `servings` | 人数 | 用量是写给几个人吃的，后端会按人数等比放大 |
+| `ingredients[].quantity` | 绝对数值 | **必须是绝对用量**，不是包装规格，也不是千克数值配克单位 |
+| `ingredients[].unit` | `g` / `ml` / `个` | 只能是基础单位；`枚`、`根`、`片` 等计数单位会自动归一化成「个」 |
+
+食材名必须与价格库 `data/prices.json` 里的名字一致，否则那道菜的食材算不出钱。
+`RecipeLibraryTests` 有一条用例专门检查这件事。
+
+改完菜谱库不用动 Java 代码；离线 mock 服务读的是同一个文件，所以测试和线上跑的是同一批菜。
 
 ### 添加新的工具函数 {#add-a-tool}
 
