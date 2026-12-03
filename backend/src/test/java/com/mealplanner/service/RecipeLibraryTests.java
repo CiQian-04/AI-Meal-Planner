@@ -116,4 +116,25 @@ class RecipeLibraryTests {
 		assertThat(library.findByName("根本不存在的菜")).isNull();
 		assertThat(library.findByName(null)).isNull();
 	}
+
+	@Test
+	@DisplayName("忌口按别名匹配：说「西红柿」也能排除含「番茄」的菜")
+	void eligibleMatchesAliases() {
+		var eligible = library.eligible(request(3, true, "ANY", List.of("西红柿")));
+
+		assertThat(eligible).noneMatch(recipe -> recipe.ingredients().stream()
+				.anyMatch(amount -> amount.name().contains("西红柿") || amount.name().contains("番茄")));
+	}
+
+	@Test
+	@DisplayName("过敏原从食材规则推断，含虾的菜标为海鲜")
+	void allergensAreDerivedFromIngredients() {
+		var shrimpDish = library.all().stream()
+				.filter(recipe -> recipe.ingredients().stream()
+						.anyMatch(amount -> amount.name().contains("虾")))
+				.findFirst();
+
+		assertThat(shrimpDish).isPresent();
+		assertThat(shrimpDish.get().allergens()).contains("海鲜");
+	}
 }

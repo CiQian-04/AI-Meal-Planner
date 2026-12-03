@@ -145,12 +145,13 @@ public class MealPlanService {
 		double shoppingCost = shopping.exactCost();
 		double packCost = shopping.packCost();
 
+		int unknownCount = (int) shopping.items().stream().filter(item -> !item.priceKnown()).count();
 		MealPlan enriched = new MealPlan(
 				normalized.days(),
 				normalized.estimatedTotalCost(),
 				shoppingCost,
 				stripCostFigures(normalized.summary()),
-				tipsWithCostLine(normalized.tips(), shoppingCost, packCost),
+				tipsWithCostLine(normalized.tips(), shoppingCost, packCost, unknownCount),
 				invocations.stream().map(PlanResponse.ToolInvocation::tool).distinct().toList());
 
 		log.info("Generated plan for {} days, budget {} CNY, shopping cost {} CNY, pack cost {} CNY, {} tool calls, "
@@ -159,7 +160,8 @@ public class MealPlanService {
 				distinctDishCount(enriched.days()), chosen.size(), Math.round(menu.portionScale() * 100));
 
 		return new PlanResponse(enriched, shopping.items(), invocations, request, packCost,
-				priceSourceSummary(shopping.items()));
+				priceSourceSummary(shopping.items()),
+				new PlanResponse.CostSummary(shoppingCost, packCost, unknownCount, unknownCount == 0, "exact"));
 	}
 
 	/** How many different dishes the plan contains; used for the log line. */
@@ -346,9 +348,11 @@ public class MealPlanService {
 	 * Strips the amounts from the tips and appends the authoritative cost breakdown.
 	 *
 	 * <p>The last line is written by the backend, so it is the one place where a cost figure is
-	 * guaranteed to be right.
+	 * guaranteed to be right. When some lines have no price the line says so explicitly: the sum
+	 * only covers the priced lines, and presenting it as the plan's cost would overstate how
+	 * complete the budget conclusion is.
 	 */
-	static List<String> tipsWithCostLine(List<String> tips, double exactCost, double packCost) {
+	static List<String> tipsWithCostLine(List<String> tips, double exactCost, double packCost, int unknownCount) {
 		List<String> result = new ArrayList<>();
 		if (tips != null) {
 			for (String tip : tips) {
@@ -358,9 +362,16 @@ public class MealPlanService {
 				}
 			}
 		}
-		result.add(String.format(java.util.Locale.ROOT,
-				"本次采购：按实际用量约需 ¥%.2f，按超市整包购买约需 ¥%.2f。",
-				exactCost, packCost));
+		if (unknownCount > 0) {
+			result.add(String.format(java.util.Locale.ROOT,
+					"本次采购：已知成本按实际用量约需 ¥%.2f，按超市整包购买约需 ¥%.2f；另有 %d 项食材缺价，合计未包含，预算结论不完整。",
+					exactCost, packCost, unknownCount));
+		}
+		else {
+			result.add(String.format(java.util.Locale.ROOT,
+					"本次采购：按实际用量约需 ¥%.2f，按超市整包购买约需 ¥%.2f。",
+					exactCost, packCost));
+		}
 		return result;
 	}
 

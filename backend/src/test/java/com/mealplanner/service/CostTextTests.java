@@ -94,7 +94,7 @@ class CostTextTests {
 	@DisplayName("tips 被剥离金额并补上后端算出的权威金额")
 	void tipsGetTheAuthoritativeCostLine() {
 		List<String> tips = MealPlanService.tipsWithCostLine(
-				List.of("整包采购约需 493 元", "建议提前泡豆子"), 93.57, 150.00);
+				List.of("整包采购约需 493 元", "建议提前泡豆子"), 93.57, 150.00, 0);
 
 		assertThat(tips).hasSize(3);
 		assertThat(tips.get(0)).doesNotContain("493");
@@ -106,9 +106,22 @@ class CostTextTests {
 	@Test
 	@DisplayName("tips 里全是金额时不会留下空条目")
 	void dropsTipsThatBecomeEmpty() {
-		List<String> tips = MealPlanService.tipsWithCostLine(List.of("¥50 元"), 93.57, 150.00);
+		List<String> tips = MealPlanService.tipsWithCostLine(List.of("¥50 元"), 93.57, 150.00, 0);
 
 		assertThat(tips).hasSize(1);
 		assertThat(tips.get(0)).contains("93.57");
+	}
+
+	@Test
+	@DisplayName("有缺价项时成本行明确标注结论不完整")
+	void costLineFlagsIncompleteBudget() {
+		List<String> tips = MealPlanService.tipsWithCostLine(List.of(), 93.57, 150.00, 2);
+
+		assertThat(tips).hasSize(1);
+		assertThat(tips.get(0))
+				.contains("已知成本")
+				.contains("93.57")
+				.contains("2 项")
+				.contains("不完整");
 	}
 }

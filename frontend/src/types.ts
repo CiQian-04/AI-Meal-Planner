@@ -74,6 +74,20 @@ export interface PriceSourceSummary {
   latestOfficialDate: string | null
 }
 
+/** 成本口径与完整性：已知成本、缺价项、结论是否完整。 */
+export interface CostSummary {
+  /** 有价格的条目按实际用量合计 */
+  knownCost: number
+  /** 有价格的条目按整包购买合计 */
+  knownPackCost: number
+  /** 没有可用价格的条目数 */
+  unknownCount: number
+  /** 是否每一项都有价格 */
+  complete: boolean
+  /** 预算比较口径：exact（按用量）或 pack（按整包） */
+  basis: 'exact' | 'pack'
+}
+
 export interface PlanResponse {
   plan: MealPlan
   shoppingList: ShoppingItem[]
@@ -82,4 +96,5 @@ export interface PlanResponse {
   /** What the shopping trip costs when everything is bought in whole packs. */
   shoppingPackCost: number
   priceSummary: PriceSourceSummary
+  costSummary: CostSummary
 }

@@ -11,6 +11,8 @@ import java.util.List;
  * @param requestEcho the normalized request that produced this plan
  * @param shoppingPackCost what the shopping trip costs when everything is bought in whole packs
  * @param priceSummary where the prices of this shopping list came from
+ * @param costSummary what the amounts mean: known cost, missing prices, and whether the budget
+ * conclusion is complete
  */
 public record PlanResponse(
 		MealPlan plan,
@@ -18,7 +20,8 @@ public record PlanResponse(
 		List<ToolInvocation> toolCalls,
 		PlanRequest requestEcho,
 		double shoppingPackCost,
-		PriceSourceSummary priceSummary) {
+		PriceSourceSummary priceSummary,
+		CostSummary costSummary) {
 
 	/**
 	 * A single function call made by the model.
@@ -47,5 +50,23 @@ public record PlanResponse(
 		public int totalCount() {
 			return officialCount + sampleCount;
 		}
+	}
+
+	/**
+	 * What the amounts in this response actually mean.
+	 *
+	 * <p>{@code knownCost} only sums the lines that have a price, so a plan with missing prices is
+	 * cheaper on paper than it will be at the shop. {@code complete} says whether every line could
+	 * be priced; the UI uses it to avoid presenting a partial sum as a finished budget.
+	 *
+	 * @param knownCost sum of the priced lines, at the amounts actually used
+	 * @param knownPackCost sum of the priced lines when bought in whole packs
+	 * @param unknownCount lines without a usable price
+	 * @param complete whether every line has a price
+	 * @param basis which figure the budget is compared with: {@code exact} (amounts used) or
+	 * {@code pack} (whole packs)
+	 */
+	public record CostSummary(double knownCost, double knownPackCost, int unknownCount, boolean complete,
+			String basis) {
 	}
 }

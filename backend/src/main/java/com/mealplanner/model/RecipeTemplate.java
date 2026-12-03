@@ -18,6 +18,8 @@ import java.util.List;
  * @param servings how many people the amounts below are written for
  * @param ingredients the amounts, always absolute and in a base unit
  * @param steps how to cook it
+ * @param allergens allergen groups this dish contains, e.g. "海鲜", "蛋类"
+ * @param calories rough energy per serving in kcal, {@code null} when not estimated
  */
 public record RecipeTemplate(
 		String name,
@@ -28,7 +30,14 @@ public record RecipeTemplate(
 		int cookingMinutes,
 		int servings,
 		List<IngredientAmount> ingredients,
-		List<String> steps) {
+		List<String> steps,
+		List<String> allergens,
+		Integer calories) {
+
+	/** Normalise the optional fields so callers never have to null-check them. */
+	public RecipeTemplate {
+		allergens = allergens == null ? List.of() : List.copyOf(allergens);
+	}
 
 	/** A dish that carries no staple. */
 	public static final String STAPLE_NONE = "NONE";
@@ -68,7 +77,7 @@ public record RecipeTemplate(
 						round(amount.quantity() * factor), amount.unit()))
 				.toList();
 		return new RecipeTemplate(name, description, category, staple, spicyLevel, cookingMinutes,
-				targetServings, scaled, steps);
+				targetServings, scaled, steps, allergens, calories);
 	}
 
 	/**
@@ -86,7 +95,7 @@ public record RecipeTemplate(
 						round(amount.quantity() * share), amount.unit()))
 				.toList();
 		return new RecipeTemplate(name, description, category, staple, spicyLevel, cookingMinutes,
-				servings, scaled, steps);
+				servings, scaled, steps, allergens, calories);
 	}
 
 	/** Turn this template into the recipe shape the rest of the application works with. */

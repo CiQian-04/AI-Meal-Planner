@@ -13,10 +13,69 @@ const response = ref<PlanResponse | null>(null)
 const checkedItems = ref<Set<string>>(new Set())
 const exportNotice = ref('')
 
+/** Where the per-plan shopping progress is remembered. */
+const CHECKED_PREFIX = 'meal-planner:checked:'
+/** Where the recent plans are remembered. */
+const HISTORY_KEY = 'meal-planner:plans'
+const history = ref<PlanResponse[]>(loadHistory())
+
+/** A stable key for one plan, so its checkmarks survive a reload. */
+function planKey(current: PlanResponse): string {
+  const names = current.plan.days.flatMap((day) => day.meals.map((meal) => meal.name)).join('|')
+  return `${current.requestEcho.days}:${current.requestEcho.budget}:${names}`
+}
+
+function loadChecked(key: string): Set<string> {
+  try {
+    const raw = localStorage.getItem(CHECKED_PREFIX + key)
+    return raw ? new Set(JSON.parse(raw) as string[]) : new Set()
+  }
+  catch {
+    return new Set()
+  }
+}
+
+function saveChecked(key: string, items: Set<string>): void {
+  try {
+    localStorage.setItem(CHECKED_PREFIX + key, JSON.stringify([...items]))
+  }
+  catch {
+    // Storage may be unavailable (private mode, quota); progress just will not persist.
+  }
+}
+
+function loadHistory(): PlanResponse[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY)
+    return raw ? (JSON.parse(raw) as PlanResponse[]) : []
+  }
+  catch {
+    return []
+  }
+}
+
+function saveHistory(next: PlanResponse[]): void {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(next.slice(0, 5)))
+  }
+  catch {
+    // History is a convenience, not a requirement.
+  }
+}
+
+function restorePlan(entry: PlanResponse): void {
+  response.value = entry
+  checkedItems.value = loadChecked(planKey(entry))
+  exportNotice.value = ''
+}
+
 const plan = computed(() => response.value?.plan ?? null)
 const budget = computed(() => response.value?.requestEcho?.budget ?? 0)
 const packCost = computed(() => response.value?.shoppingPackCost ?? 0)
 const unknownPriceCount = computed(() => response.value?.priceSummary?.unknownCount ?? 0)
+const costSummary = computed(() => response.value?.costSummary ?? null)
+const budgetComplete = computed(() => costSummary.value?.complete ?? true)
+const pricedItemCount = computed(() => (response.value?.shoppingList.length ?? 0) - unknownPriceCount.value)
 const overBudget = computed(() => {
   if (!plan.value || !budget.value) return false
   return plan.value.estimatedShoppingCost > budget.value || (unknownPriceCount.value > 0 && packCost.value > budget.value)
@@ -48,8 +107,11 @@ async function onSubmit(request: PlanRequest) {
   error.value = ''
   exportNotice.value = ''
   try {
-    response.value = await createPlan(request)
-    checkedItems.value = new Set()
+    const created = await createPlan(request)
+    response.value = created
+    checkedItems.value = loadChecked(planKey(created))
+    history.value = [created, ...history.value.filter((entry) => planKey(entry) !== planKey(created))].slice(0, 5)
+    saveHistory(history.value)
   }
   catch (err) {
     error.value = err instanceof Error ? err.message : String(err)
@@ -69,6 +131,7 @@ function toggleItem(name: string) {
     next.add(name)
   }
   checkedItems.value = next
+  if (response.value) saveChecked(planKey(response.value), next)
 }
 
 /** Build a plain-text shopping list from the current plan. */
@@ -153,6 +216,24 @@ async function copyToClipboard() {
       <PlanForm :loading="loading" @submit="onSubmit" />
     </section>
 
+    <section v-if="history.length > 1" class="panel" style="margin-bottom: 18px">
+      <h2 class="panel-title" style="font-size: 15px">
+        最近计划
+        <span class="badge">{{ history.length }} 份 · 勾选进度已保存</span>
+      </h2>
+      <div class="actions" style="margin-top: 8px">
+        <button
+          v-for="(entry, index) in history"
+          :key="index"
+          type="button"
+          class="btn btn-ghost btn-sm"
+          @click="restorePlan(entry)"
+        >
+          {{ entry.requestEcho.days }} 天 · ¥{{ entry.requestEcho.budget }} · {{ entry.plan.summary.slice(0, 14) }}
+        </button>
+      </div>
+    </section>
+
     <template v-if="plan">
       <section class="panel results-overview">
         <h2 class="panel-title">
@@ -165,7 +246,9 @@ async function copyToClipboard() {
             <div class="stat-value">¥{{ budget.toFixed(2) }}</div>
           </div>
           <div class="stat">
-            <div class="stat-label">实际预估</div>
+            <div class="stat-label" :title="budgetComplete ? '按实际用量的已知成本' : '仅统计有价格的条目'">
+              {{ budgetComplete ? '实际预估' : '已知成本' }}
+            </div>
             <div class="stat-value" :class="overBudget ? 'over' : 'ok'">
               ¥{{ plan.estimatedShoppingCost.toFixed(2) }}
             </div>
@@ -192,8 +275,9 @@ async function copyToClipboard() {
             :style="{ width: `${budgetUsage}%` }"
           ></div>
         </div>
-        <div v-if="unknownPriceCount" class="alert alert-info" style="margin: 12px 0 0">
-          有 {{ unknownPriceCount }} 项食材缺少价格，成本合计未包含这些项目；预算判断不完整，请核实价格后再采购。
+        <div v-if="!budgetComplete" class="alert alert-info" style="margin: 12px 0 0">
+          已知成本 ¥{{ (costSummary?.knownCost ?? 0).toFixed(2) }} 只统计了有价格的 {{ pricedItemCount }} 项；
+          另有 {{ unknownPriceCount }} 项缺价，合计未包含，预算结论不完整，请核实价格后再采购。
         </div>
         <div v-if="overBudget" class="alert alert-info" style="margin: 12px 0 0">
           预估采购成本超出预算，可减少菜品或份量后重新规划。

@@ -77,4 +77,37 @@ class MoAWholesalePriceSyncTests {
 		assertThat(tools.lookup("猪肉").unit()).isEqualTo("500g");
 		assertThat(tools.lookup("鲫鱼").unit()).isEqualTo("500g");
 	}
+
+	@Test
+	@DisplayName("格式异常的行计入失败数，不会静默丢掉")
+	void countsUnreadableLines() {
+		var outcome = MoAWholesalePriceSync.parseWithStats("""
+				猪肉平均价格为 ... 元/公斤
+				牛肉平均价格为 60.00 元/公斤
+				""");
+
+		assertThat(outcome.prices()).hasSize(1);
+		assertThat(outcome.failed()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("日报格式完全变化时解析为空且没有可读行")
+	void reportsNothingWhenLayoutChanges() {
+		var outcome = MoAWholesalePriceSync.parseWithStats("""
+				<html><body><table><tr><td>品名</td><td>价格</td></tr></table></body></html>
+				""");
+
+		assertThat(outcome.prices()).isEmpty();
+		assertThat(outcome.failed()).isZero();
+	}
+
+	@Test
+	@DisplayName("尚未抓取过时状态为 unknown")
+	void statusStartsUnknown() {
+		var status = com.mealplanner.model.PriceSyncStatus.unknown();
+
+		assertThat(status.healthy()).isFalse();
+		assertThat(status.lastSuccessAt()).isNull();
+		assertThat(status.parsedCount()).isZero();
+	}
 }

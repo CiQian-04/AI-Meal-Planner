@@ -8,11 +8,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
@@ -33,17 +36,44 @@ public class RecipeLibrary {
 	/** Resource path of the library file inside the backend jar. */
 	public static final String RESOURCE = "/data/recipes.json";
 
+	/** Ingredient aliases, so "西红柿" and "番茄" count as the same thing. */
+	public static final String ALIAS_RESOURCE = "/data/ingredient-aliases.json";
+
+	/** Dietary rules: which ingredients are spicy, which belong to an allergen group. */
+	public static final String RULES_RESOURCE = "/data/dietary-rules.json";
+
 	private final List<RecipeTemplate> recipes;
 
 	private final Map<String, RecipeTemplate> byName;
 
+	private final Map<String, Set<String>> aliasIndex;
+
+	private final Map<String, List<String>> allergenRules;
+
+	private final Set<String> spicyIngredients;
+
 	public RecipeLibrary(ObjectMapper objectMapper) {
-		this.recipes = load(objectMapper);
+		this.aliasIndex = loadAliases(objectMapper);
+		DietaryRules rules = loadRules(objectMapper);
+		this.allergenRules = rules.allergens();
+		this.spicyIngredients = rules.spicyIngredients();
+		List<RecipeTemplate> loaded = load(objectMapper);
+		// The library file carries no allergen data; derive it from the ingredient rules so the
+		// field is always populated without hand-editing every dish.
+		this.recipes = loaded.stream()
+				.map(recipe -> recipe.allergens().isEmpty() ? withAllergens(recipe, allergensOf(recipe)) : recipe)
+				.toList();
 		Map<String, RecipeTemplate> index = new LinkedHashMap<>();
 		for (RecipeTemplate recipe : recipes) {
 			index.put(key(recipe.name()), recipe);
 		}
 		this.byName = Collections.unmodifiableMap(index);
+	}
+
+	private static RecipeTemplate withAllergens(RecipeTemplate recipe, List<String> allergens) {
+		return new RecipeTemplate(recipe.name(), recipe.description(), recipe.category(), recipe.staple(),
+				recipe.spicyLevel(), recipe.cookingMinutes(), recipe.servings(), recipe.ingredients(),
+				recipe.steps(), allergens, recipe.calories());
 	}
 
 	/** Every dish in the library. */
@@ -75,7 +105,8 @@ public class RecipeLibrary {
 			if (containsExcluded(recipe, request.excludedOrEmpty())) {
 				continue;
 			}
-			if (request.avoidSpicyOrDefault() && !RecipeTemplate.SPICY_NONE.equals(recipe.spicyLevel())) {
+			if (request.avoidSpicyOrDefault()
+					&& (!RecipeTemplate.SPICY_NONE.equals(recipe.spicyLevel()) || containsSpicyIngredient(recipe))) {
 				continue;
 			}
 			String staple = request.staplePreference() == null ? RecipeTemplate.STAPLE_NONE
@@ -135,18 +166,107 @@ public class RecipeLibrary {
 		return seed;
 	}
 
-	private static boolean containsExcluded(RecipeTemplate recipe, List<String> excluded) {
+	private boolean containsExcluded(RecipeTemplate recipe, List<String> excluded) {
 		for (String forbidden : excluded) {
 			if (forbidden == null || forbidden.isBlank()) {
 				continue;
 			}
+			Set<String> forbiddenForms = aliasIndex.getOrDefault(key(forbidden), Set.of(key(forbidden)));
 			for (RecipeTemplate.IngredientAmount amount : recipe.ingredients()) {
-				if (amount.name().contains(forbidden.trim()) || forbidden.trim().contains(amount.name())) {
+				Set<String> ingredientForms = aliasIndex.getOrDefault(key(amount.name()), Set.of(key(amount.name())));
+				if (forbiddenForms.stream().anyMatch(ingredientForms::contains)) {
 					return true;
 				}
 			}
 		}
 		return false;
+	}
+
+	/** Whether any ingredient of this dish is on the spicy list from the rules file. */
+	private boolean containsSpicyIngredient(RecipeTemplate recipe) {
+		for (RecipeTemplate.IngredientAmount amount : recipe.ingredients()) {
+			for (String keyword : spicyIngredients) {
+				if (amount.name().contains(keyword)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Allergen groups this dish contains, derived from the rules file. */
+	private List<String> allergensOf(RecipeTemplate recipe) {
+		Set<String> found = new LinkedHashSet<>();
+		for (RecipeTemplate.IngredientAmount amount : recipe.ingredients()) {
+			for (Map.Entry<String, List<String>> rule : allergenRules.entrySet()) {
+				for (String keyword : rule.getValue()) {
+					if (amount.name().contains(keyword)) {
+						found.add(rule.getKey());
+						break;
+					}
+				}
+			}
+		}
+		return List.copyOf(found);
+	}
+
+	/** Dietary rules as read from {@code data/dietary-rules.json}. */
+	private record DietaryRules(Map<String, List<String>> allergens, Set<String> spicyIngredients) {
+	}
+
+	private static Map<String, Set<String>> loadAliases(ObjectMapper objectMapper) {
+		Map<String, List<String>> raw;
+		try (InputStream input = RecipeLibrary.class.getResourceAsStream(ALIAS_RESOURCE)) {
+			if (input == null) {
+				return Map.of();
+			}
+			raw = objectMapper.readValue(input, new TypeReference<>() {
+			});
+		}
+		catch (IOException ex) {
+			throw new IllegalStateException("食材别名 " + ALIAS_RESOURCE + " 读取失败", ex);
+		}
+		Map<String, Set<String>> index = new HashMap<>();
+		raw.forEach((canonical, aliases) -> {
+			Set<String> group = new LinkedHashSet<>();
+			group.add(key(canonical));
+			if (aliases != null) {
+				for (String alias : aliases) {
+					group.add(key(alias));
+				}
+			}
+			for (String member : group) {
+				index.put(member, group);
+			}
+		});
+		return index;
+	}
+
+	private static DietaryRules loadRules(ObjectMapper objectMapper) {
+		Map<String, Object> raw;
+		try (InputStream input = RecipeLibrary.class.getResourceAsStream(RULES_RESOURCE)) {
+			if (input == null) {
+				return new DietaryRules(Map.of(), Set.of());
+			}
+			raw = objectMapper.readValue(input, new TypeReference<>() {
+			});
+		}
+		catch (IOException ex) {
+			throw new IllegalStateException("忌口规则 " + RULES_RESOURCE + " 读取失败", ex);
+		}
+		Map<String, List<String>> allergens = new LinkedHashMap<>();
+		if (raw.get("allergens") instanceof Map<?, ?> map) {
+			map.forEach((group, keywords) -> {
+				if (keywords instanceof List<?> list) {
+					allergens.put(String.valueOf(group), list.stream().map(String::valueOf).toList());
+				}
+			});
+		}
+		Set<String> spicy = new LinkedHashSet<>();
+		if (raw.get("spicyIngredients") instanceof List<?> list) {
+			list.forEach(item -> spicy.add(String.valueOf(item)));
+		}
+		return new DietaryRules(allergens, spicy);
 	}
 
 	private static String spicyLabel(String spicyLevel) {

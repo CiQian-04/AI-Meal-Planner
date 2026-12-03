@@ -1,11 +1,14 @@
 package com.mealplanner.controller;
 
+import com.mealplanner.model.PriceSyncStatus;
 import com.mealplanner.service.IngredientPriceService;
+import com.mealplanner.service.MoAWholesalePriceSync;
 import com.mealplanner.tool.IngredientPriceTools;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,10 +29,13 @@ public class PriceController {
 
 	private final IngredientPriceTools priceTools;
 	private final IngredientPriceService priceService;
+	private final ObjectProvider<MoAWholesalePriceSync> syncProvider;
 
-	public PriceController(IngredientPriceTools priceTools, IngredientPriceService priceService) {
+	public PriceController(IngredientPriceTools priceTools, IngredientPriceService priceService,
+			ObjectProvider<MoAWholesalePriceSync> syncProvider) {
 		this.priceTools = priceTools;
 		this.priceService = priceService;
+		this.syncProvider = syncProvider;
 	}
 
 	@Operation(summary = "查询单个食材价格", description = "返回与工具函数完全一致的 JSON 结果")
@@ -50,5 +56,13 @@ public class PriceController {
 		return ResponseEntity.ok(Map.of(
 				"count", priceService.knownIngredients().size(),
 				"ingredients", priceService.knownIngredients()));
+	}
+
+	@Operation(summary = "查询官方批发价抓取状态",
+			description = "返回最近一次抓取是否成功、最近成功日期、解析条数、缺失品类与格式异常数")
+	@GetMapping("/status")
+	public ResponseEntity<PriceSyncStatus> status() {
+		MoAWholesalePriceSync sync = syncProvider.getIfAvailable();
+		return ResponseEntity.ok(sync == null ? PriceSyncStatus.unknown() : sync.status());
 	}
 }

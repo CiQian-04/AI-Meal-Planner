@@ -1,5 +1,6 @@
 package com.mealplanner.service;
 
+import com.mealplanner.model.PriceSyncStatus;
 import com.mealplanner.tool.IngredientPriceTools;
 import java.io.StringReader;
 import java.net.URI;
@@ -8,8 +9,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.security.KeyStore;
@@ -46,6 +50,7 @@ public class MoAWholesalePriceSync {
 
 	private final HttpClient http = buildHttpClient();
 	private volatile LocalDate lastUpdated;
+	private volatile PriceSyncStatus status = PriceSyncStatus.unknown();
 
 	public MoAWholesalePriceSync(IngredientPriceTools priceTools, PriceSnapshotStore snapshotStore) {
 		this.priceTools = priceTools;
@@ -78,6 +83,7 @@ public class MoAWholesalePriceSync {
 
 	@Scheduled(cron = "0 30 15 * * *", zone = "Asia/Shanghai")
 	public void syncDailyPrices() {
+		String attemptAt = OffsetDateTime.now().toString();
 		try {
 			String index = get(BULLETIN_INDEX);
 			URI article = latestBulletin(index);
@@ -93,7 +99,8 @@ public class MoAWholesalePriceSync {
 			if (date.equals(lastUpdated)) {
 				return;
 			}
-			List<PublishedPrice> parsed = parsePrices(body);
+			ParseOutcome outcome = parseWithStats(body);
+			List<PublishedPrice> parsed = outcome.prices();
 			if (parsed.isEmpty()) {
 				throw new IllegalStateException("价格日报未解析到可用的单品价格");
 			}
@@ -106,12 +113,24 @@ public class MoAWholesalePriceSync {
 			}
 			lastUpdated = date;
 			snapshotStore.save();
-			log.info("Imported {} Ministry of Agriculture wholesale prices for {} from {}", updated.size(), date, article);
+			status = new PriceSyncStatus(attemptAt, OffsetDateTime.now().toString(), date.toString(),
+					parsed.size(), updated.size(), missingCategories(parsed), outcome.failed(), null, true);
+			log.info("Imported {} Ministry of Agriculture wholesale prices for {} from {} ({} parsed, {} unreadable lines)",
+					updated.size(), date, article, parsed.size(), outcome.failed());
 		}
 		catch (Exception ex) {
-			// Keep the last known/sample prices when the public site is unavailable or changes format.
+			// Keep the last known/sample prices when the public site is unavailable or changes format,
+			// but remember that the refresh failed so the status endpoint can say so.
+			status = new PriceSyncStatus(attemptAt, status.lastSuccessAt(), status.lastSuccessDate(),
+					status.parsedCount(), status.updatedCount(), status.missingCategories(),
+					status.parseErrors(), ex.getMessage(), false);
 			log.warn("Could not refresh Ministry of Agriculture wholesale prices; keeping existing prices: {}", ex.getMessage());
 		}
+	}
+
+	/** Health of the last import attempt, exposed by the status endpoint. */
+	public PriceSyncStatus status() {
+		return status;
 	}
 
 	/**
@@ -124,22 +143,35 @@ public class MoAWholesalePriceSync {
 	}
 
 	/**
-	 * Extract the single product prices from the text of a bulletin.
+	 * The prices read from a bulletin, plus how many lines looked like a price but were unreadable.
+	 *
+	 * @param prices the readable prices
+	 * @param failed lines that matched a product name but carried no usable number
+	 */
+	public record ParseOutcome(List<PublishedPrice> prices, int failed) {
+	}
+
+	/**
+	 * Extract the single product prices from the text of a bulletin, counting the unreadable ones.
 	 *
 	 * <p>Separated from the download so the parsing can be tested without a network round trip.
+	 * The failure count distinguishes a layout change from a quiet day: zero prices parsed with
+	 * many failed lines means the page no longer looks like the parser expects.
 	 *
 	 * @param text the bulletin text
-	 * @return every product the bulletin quotes by weight
+	 * @return the readable prices and the number of unreadable lines
 	 */
-	public static List<PublishedPrice> parsePrices(String text) {
+	public static ParseOutcome parseWithStats(String text) {
 		List<PublishedPrice> prices = new ArrayList<>();
 		if (text == null || text.isBlank()) {
-			return prices;
+			return new ParseOutcome(prices, 0);
 		}
+		int failed = 0;
 		Matcher matcher = PRICE.matcher(text);
 		while (matcher.find()) {
 			Matcher number = NUMBER.matcher(matcher.group(2));
 			if (!number.find()) {
+				failed++;
 				continue;
 			}
 			double yuanPerKg;
@@ -147,11 +179,45 @@ public class MoAWholesalePriceSync {
 				yuanPerKg = Double.parseDouble(matcher.group(2).replaceAll("\\s+", ""));
 			}
 			catch (NumberFormatException ex) {
+				failed++;
 				continue;
 			}
 			prices.add(new PublishedPrice(matcher.group(1), yuanPerKg));
 		}
-		return prices;
+		return new ParseOutcome(prices, failed);
+	}
+
+	/**
+	 * Extract the single product prices from the text of a bulletin.
+	 *
+	 * @param text the bulletin text
+	 * @return every product the bulletin quotes by weight
+	 */
+	public static List<PublishedPrice> parsePrices(String text) {
+		return parseWithStats(text).prices();
+	}
+
+	/** Categories the bulletin is expected to cover. */
+	private static final List<String> EXPECTED_CATEGORIES = List.of("肉禽", "蛋豆", "水产");
+
+	/**
+	 * Categories the bulletin was expected to quote but did not.
+	 *
+	 * <p>A missing category usually means the parser stopped matching part of the page, which is
+	 * worth surfacing even when the prices it did read are valid.
+	 */
+	private List<String> missingCategories(List<PublishedPrice> parsed) {
+		Set<String> present = new LinkedHashSet<>();
+		for (PublishedPrice price : parsed) {
+			present.add(category(price.name()));
+		}
+		List<String> missing = new ArrayList<>();
+		for (String expected : EXPECTED_CATEGORIES) {
+			if (!present.contains(expected)) {
+				missing.add(expected);
+			}
+		}
+		return missing;
 	}
 
 	private String get(URI uri) throws Exception {
