@@ -16,9 +16,10 @@ const exportNotice = ref('')
 const plan = computed(() => response.value?.plan ?? null)
 const budget = computed(() => response.value?.requestEcho?.budget ?? 0)
 const packCost = computed(() => response.value?.shoppingPackCost ?? 0)
+const unknownPriceCount = computed(() => response.value?.priceSummary?.unknownCount ?? 0)
 const overBudget = computed(() => {
   if (!plan.value || !budget.value) return false
-  return plan.value.estimatedShoppingCost > budget.value
+  return plan.value.estimatedShoppingCost > budget.value || (unknownPriceCount.value > 0 && packCost.value > budget.value)
 })
 const budgetUsage = computed(() => {
   if (!plan.value || !budget.value) return 0
@@ -190,6 +191,9 @@ async function copyToClipboard() {
             :class="{ over: overBudget }"
             :style="{ width: `${budgetUsage}%` }"
           ></div>
+        </div>
+        <div v-if="unknownPriceCount" class="alert alert-info" style="margin: 12px 0 0">
+          有 {{ unknownPriceCount }} 项食材缺少价格，成本合计未包含这些项目；预算判断不完整，请核实价格后再采购。
         </div>
         <div v-if="overBudget" class="alert alert-info" style="margin: 12px 0 0">
           预估采购成本超出预算，可减少菜品或份量后重新规划。

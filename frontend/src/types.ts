@@ -45,6 +45,8 @@ export interface ShoppingItem {
   priceSource: string
   /** 价格来源日期，示例价为空 */
   priceDate: string | null
+  /** 是否有可用于估算的价格 */
+  priceKnown: boolean
 }
 
 export interface ToolInvocation {
@@ -68,6 +70,7 @@ export interface PlanRequest {
 export interface PriceSourceSummary {
   officialCount: number
   sampleCount: number
+  unknownCount: number
   latestOfficialDate: string | null
 }
 

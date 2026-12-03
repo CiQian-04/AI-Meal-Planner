@@ -37,7 +37,8 @@ python docs/export_openapi.py
   `requestEcho.budget`（用户预算）是三个权威金额。`summary` 和 `tips` 里不会出现金额，
   唯一例外是 `tips` 最后一条由后端补上的成本说明。
 - **价格来源**：购物清单每一项都有 `priceSource`（`官方批发价` 或 `项目示例价`）和
-  `priceDate`；响应的 `priceSummary` 给出两者条数，前端据此如实说明出处。
+  `priceDate`；`priceKnown` 标记是否有可用价格，`priceSummary.unknownCount` 统计缺价项。
+  缺价食材不会计入金额合计，因此预算结论需要结合缺价提示理解。
 
 ## 错误响应
 

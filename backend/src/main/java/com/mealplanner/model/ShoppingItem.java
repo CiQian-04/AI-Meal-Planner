@@ -20,7 +20,8 @@ public record ShoppingItem(
 		String category,
 		java.util.List<String> usedIn,
 		String priceSource,
-		String priceDate) {
+		String priceDate,
+		boolean priceKnown) {
 
 	/** Short label for a price that comes from the official daily bulletin. */
 	public static final String SOURCE_OFFICIAL = "官方批发价";

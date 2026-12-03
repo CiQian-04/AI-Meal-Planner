@@ -41,7 +41,7 @@ public record PlanResponse(
 	 * @param sampleCount lines that still use the bundled sample price
 	 * @param latestOfficialDate publication date of the most recent official price used
 	 */
-	public record PriceSourceSummary(int officialCount, int sampleCount, String latestOfficialDate) {
+	public record PriceSourceSummary(int officialCount, int sampleCount, int unknownCount, String latestOfficialDate) {
 
 		/** Total number of priced lines. */
 		public int totalCount() {

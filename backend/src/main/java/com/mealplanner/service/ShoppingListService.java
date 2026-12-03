@@ -97,7 +97,8 @@ public class ShoppingListService {
 					price != null ? price.category() : "未知",
 					List.copyOf(acc.usedIn),
 					sourceLabel(price),
-					price != null ? price.priceDate() : null));
+					price != null ? price.priceDate() : null,
+					price != null && price.found()));
 		}
 
 		items.sort((a, b) -> a.category().compareTo(b.category()));

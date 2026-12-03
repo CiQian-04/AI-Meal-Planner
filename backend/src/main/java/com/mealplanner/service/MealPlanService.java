@@ -180,8 +180,13 @@ public class MealPlanService {
 	 */
 	private static PlanResponse.PriceSourceSummary priceSourceSummary(List<ShoppingItem> items) {
 		int official = 0;
+		int unknown = 0;
 		String latest = null;
 		for (ShoppingItem item : items) {
+			if (!item.priceKnown()) {
+				unknown++;
+				continue;
+			}
 			if (ShoppingItem.SOURCE_OFFICIAL.equals(item.priceSource())) {
 				official++;
 				if (item.priceDate() != null && (latest == null || item.priceDate().compareTo(latest) > 0)) {
@@ -189,7 +194,7 @@ public class MealPlanService {
 				}
 			}
 		}
-		return new PlanResponse.PriceSourceSummary(official, items.size() - official, latest);
+		return new PlanResponse.PriceSourceSummary(official, items.size() - official - unknown, unknown, latest);
 	}
 
 	/** Signals an empty/unparseable model reply that is worth one retry. */

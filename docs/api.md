@@ -110,6 +110,7 @@ curl -X POST http://localhost:8080/api/v1/plans \
   "priceSummary": {
     "officialCount": 0,
     "sampleCount": 26,
+    "unknownCount": 0,
     "latestOfficialDate": null
   }
 }
@@ -127,6 +128,7 @@ curl -X POST http://localhost:8080/api/v1/plans \
 !!! note "`priceSource` / `priceSummary` 的作用"
     购物清单每一项都标明价格来自 `官方批发价` 还是 `项目示例价`，`priceDate` 是官方价发布日期。
     `priceSummary` 汇总两者条数，前端页脚据此如实说明价格出处，不会声称全部来自官方数据。
+    `shoppingList[].priceKnown` 标记是否有可用于估算的价格；`unknownCount` 统计缺价项。缺价项的金额不会计入成本合计，预算结论因此不完整。
 
 !!! note "`toolCalls` 的作用"
     这个字段记录了模型实际发起过的函数调用，是验证 Function Calling 是否生效的直接证据。

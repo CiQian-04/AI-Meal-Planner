@@ -73,6 +73,7 @@ class ShoppingListServiceTests {
 
 		assertThat(items.get(0).estimatedCost()).isZero();
 		assertThat(items.get(0).category()).isEqualTo("未知");
+		assertThat(items.get(0).priceKnown()).isFalse();
 	}
 
 	@Test
