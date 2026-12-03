@@ -2,11 +2,12 @@
 
 # 🍜 AI 菜谱规划师
 
-**输入「3 天、不吃辣、预算 100 元」，AI 自己查询食材价格，生成菜谱与购物清单。**
+**输入「3 天、不吃辣、预算 100 元」，AI 自己查价、从 75 道菜谱里挑菜，生成菜谱和购物清单。**
 
-[![Spring AI](https://img.shields.io/badge/Spring%20AI-1.1.8-6db33f)](https://docs.spring.io/spring-ai/reference/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-343b3d)](https://spring.io/projects/spring-boot)
+[![Spring AI](https://img.shields.io/badge/Spring%20AI-2.1.0-6db33f)](https://docs.spring.io/spring-ai/reference/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-343b3d)](https://spring.io/projects/spring-boot)
 [![Vue](https://img.shields.io/badge/Vue-3.5-42b883)](https://vuejs.org/)
+[![Vite](https://img.shields.io/badge/Vite-8-646cff)](https://vite.dev/)
 [![Java](https://img.shields.io/badge/Java-21-orange)](https://openjdk.org/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
@@ -16,10 +17,13 @@
 
 ![AI 菜谱规划师演示](docs/assets/demo.gif)
 
-> 上面这段 GIF 是**真实浏览器录制**的：脚本驱动 Chrome 填写条件、点击生成、勾选购物清单、
-> 导出 TXT，每一帧都是实际运行的界面。录制脚本见 `frontend/scripts/record-demo.mjs`。
+> 上面这段 GIF 是**真实浏览器录制**的：脚本驱动 Chrome 填写条件、点击生成、展开工具返回、
+> 勾选购物清单、导出 TXT，每一帧都是实际运行的界面。录制脚本见 `frontend/scripts/record-demo.mjs`，
+> 帧合成脚本见 `tools/build_gif.py`。
 
 ## 它和普通菜谱网站有什么不同
+
+### 1. 价格必须查，不能编
 
 模型**不知道**食材价格。
 
@@ -47,6 +51,28 @@ Java：  @Tool 方法执行，返回真实单价
 ]
 ```
 
+### 2. 菜品来自菜谱库，不是模型现编
+
+早期版本让模型自由发挥，结果三天菜单能重复两道菜，用量也忽多忽少。
+
+现在 `data/recipes.json` 里放着 **75 道菜**，每道都有固定的食材、绝对用量、辣度、是否主食、
+烹饪时长。后端先按忌口、辣度、主食偏好筛出可用的菜，模型只负责三件事：写描述、写步骤、
+把菜排进每天的餐次。**菜名和用量以库为准**——模型写歪了，`RecipeBinder` 会把它绑回库里的菜。
+
+### 3. 预算在选菜时就管住
+
+菜谱固定之后，预算不能等模型挑完再算——库里有些菜本身就不便宜。
+
+`MenuPlanner` 在调模型**之前**就把菜选好：按成本排序，取出预算能覆盖的那一段，再在这一段里
+**均匀取样**，避免每次都挑最便宜的几道。预算按天封顶，留 5% 余量；实在超了就按比例减份量，
+但不会低于原用量的 50%。
+
+### 4. 每个价格都能溯源
+
+购物清单每一项都标了价格来源：`官方批发价`（农业农村部全国农产品批发价格日报）还是
+`项目示例价`。官方价会在启动时从快照恢复，同步成功后原子写回 `data/price-snapshot.json`，
+重启不丢。页脚会如实说明这一单里有多少项是官方价——不会把示例价说成官方数据。
+
 ## 技术亮点
 
 ### 后端：Spring AI Function Calling
@@ -63,8 +89,25 @@ public String lookupIngredientPrices(
 }
 ```
 
-三个工具函数：`lookupIngredientPrice`（单个）、`lookupIngredientPrices`（批量）、
-`estimateDishCost`（按食材清单估一道菜）。
+三个模型可调用的工具：`lookupIngredientPrice`（单个）、`lookupIngredientPrices`（批量）、
+`estimateDishCost`（按食材清单估一道菜）。价格库 `data/prices.json` 共 152 条，后端和离线
+mock 服务读同一个文件，不会出现"应用里一个价、测试里另一个价"。
+
+### 后端：服务端菜谱库与绑定
+
+```
+RecipeLibrary.eligible()  →  MenuPlanner.select()  →  模型写文案  →  RecipeBinder.bind()
+     按忌口/辣度筛菜           按预算挑菜、定份量          描述/步骤/排餐        绑回库内菜、以库为准
+```
+
+`RecipeLibrary` 负责加载与过滤，`RecipeBinder` 负责把模型输出对齐回库里：自创的菜换成库内
+相近的菜，重复的菜去重，食材和用量一律采用库里的值。模型只写它擅长的那部分。
+
+### 后端：预算感知选菜
+
+`MenuPlanner` 的取舍写在注释里：菜品固定之后，模型没法再"挑便宜的"来保预算，所以选菜必须
+在价格已知的地方做。它按成本升序取可负担的前缀，在前缀内均匀取样保证多样性，任何子集的成本
+都不会超过前缀本身。份量不够时就整体缩放到 `MIN_PORTION_SCALE = 0.5` 为止。
 
 ### 后端：结构化输出
 
@@ -75,10 +118,18 @@ MealPlan plan = spec.entity(MealPlan.class);
 `BeanOutputConverter` 依据 `MealPlan` record 的定义生成 JSON Schema，把模型输出强制转成对象。
 不是从自由文本里正则抠 JSON，是有类型保证的。
 
+### 后端：价格来源与快照
+
+`IngredientPrice` 把"实际包装计价"和"官方参考价"分开存：官方日报按公斤报价，但鸡蛋是按
+`10个` 卖的，直接把公斤价写进 `10个` 的包装会让所有按"个"计的用量算不出钱。所以只有重量
+包装才换算写入，计数/体积包装保留原包装价，官方价单独记在 `officialPricePerKg` 里作参考。
+
+快照路径由 `PRICE_SNAPSHOT_PATH` 控制（默认 `data/price-snapshot.json`），留空即关闭持久化。
+
 ### 前端：卡片式菜谱 + 可勾选清单
 
 Vue 3 + Vite，纯展示型 UI，不需要状态管理库。购物清单逐项勾选、实时统计已购/待购金额，
-一键导出 TXT。
+一键导出 TXT；缺价项会单独提示"成本合计未包含这些项目"，不把不完整的预算说成完整。
 
 ### 一处细节：金额只从结构化字段来
 
@@ -118,7 +169,7 @@ export OPENAI_MODEL=deepseek-flash
 docker compose up --build
 ```
 
-打开 <http://localhost:5173>。
+打开 <http://localhost:5173>。官方价快照落在 `price-data` 卷里，容器重建也不会丢。
 
 ### 本地开发
 
@@ -144,8 +195,15 @@ cd backend && mvn spring-boot:run \
 一键跑完整验证：
 
 ```bash
-bash scripts/verify.sh      # 后端接口端到端验证
+bash scripts/verify.sh      # 后端接口端到端验证（含菜谱库一致性与单位归一化断言）
 bash scripts/ui-verify.sh   # 真实浏览器验证 + 截图
+```
+
+重录 README 里的演示动画：
+
+```bash
+RECORD=1 bash scripts/ui-verify.sh   # 起 mock + 后端 + 前端，录下真实界面帧
+python tools/build_gif.py            # 把帧合成 docs/assets/demo.gif
 ```
 
 ## 支持的模型端点
@@ -169,17 +227,21 @@ bash scripts/ui-verify.sh   # 真实浏览器验证 + 截图
 backend/                  Spring AI 后端
   src/main/java/com/mealplanner/
     tool/                 @Tool 函数、调用轨迹记录 advisor
-    service/              规划逻辑、购物清单合并
+    service/              菜谱库、预算选菜、绑定、归一化、价格快照
     model/                领域模型（record）
-    controller/           REST 接口
-    config/               ChatClient、OpenAPI、CORS
-frontend/                 Vue 3 前端
+    controller/           REST 接口（规划 / 价格）
+    unit/                 单位换算
+    config/               ChatClient、Jackson、OpenAPI、CORS
+  src/main/resources/data/
+    recipes.json          75 道菜谱（权威用量）
+    prices.json           152 条示例价
+frontend/                 Vue 3 + Vite 前端
   src/components/         菜谱卡片、购物清单、表单
   scripts/                浏览器验证与录制脚本
-docs/                     MkDocs 文档站点
+docs/                     MkDocs 文档站点、OpenAPI、演示 GIF
 tools/                    mock 模型服务、GIF 合成
 scripts/                  本地运行与验证脚本
-.devcontainer/            Dev Container
+data/                     运行期价格快照
 .github/workflows/        CI、发版、安全扫描
 ```
 
@@ -193,8 +255,8 @@ scripts/                  本地运行与验证脚本
 
 - [快速开始](docs/quickstart.md) —— 配置模型、跑起来
 - [架构设计](docs/architecture.md) —— Function Calling 的实现细节与踩坑记录
-- [API 参考](docs/api.md) —— 完整接口定义
-- [开发指南](docs/development.md) —— 怎么改价格库、怎么加工具函数
+- [API 参考](docs/api.md) —— 完整接口定义（含 `priceSource` / `priceSummary`）
+- [开发指南](docs/development.md) —— 怎么改菜谱库、怎么加工具函数
 - [运维与发布](docs/operations.md) —— Docker、发版、安全扫描
 
 ## 工程化
@@ -209,7 +271,7 @@ scripts/                  本地运行与验证脚本
 
 ## 踩过的坑
 
-记录在 [架构设计文档](docs/architecture.md) 里，最值得说的两个：
+记录在 [架构设计文档](docs/architecture.md) 里，最值得说的几个：
 
 **1. 只注册工具不注册 `ToolCallAdvisor`，工具永远不会被执行。**
 Spring AI 会把工具定义发给模型，但执行函数调用循环的是 `ToolCallAdvisor`。
@@ -224,6 +286,14 @@ Spring AI 会把工具定义发给模型，但执行函数调用循环的是 `To
 **3. 工具的执行结果不在请求它的那一轮响应里。**
 工具输出会作为一条 `role=tool` 消息追加进对话，跟**下一次**请求一起回来。
 所以记录结果要在 advisor 的 `before()` 里读 `ToolResponseMessage`，再回填到上一条调用记录上。
+
+**4. 菜谱固定之后，预算会突然不够用。**
+让模型自由发挥时它天然挑便宜的菜；换成 75 道固定菜谱后，中位数一道就要 15 元，9 道菜直接
+超 100 元。预算必须在选菜阶段用已知价格算，而不是等模型排完再回头砍。
+
+**5. 单位族一旦被写坏，整单金额会无声归零。**
+把鸡蛋的 `10个` 包装改成按公斤计价后，所有"3 个"的用量都变成 0 元，页面看起来一切正常。
+现在官方价只写进重量包装，计数/体积包装保留原包装价，并有单测兜住这个边界。
 
 ## 参与贡献
 
