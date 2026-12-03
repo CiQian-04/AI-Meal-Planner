@@ -9,7 +9,8 @@
 | 仓库内导出文件 | [openapi.json](openapi.json) |
 
 仓库内的 `openapi.json` 是导出快照。**改了请求或响应模型后必须重新导出并提交**，
-文档站不会自动重生成它。需要后端正在运行：
+文档站不会自动重生成它。`scripts/verify.sh` 会用运行时契约和它对比，过期会直接失败；
+Docs Pages 工作流在发布前也会执行导出。需要后端正在运行：
 
 ```bash
 python docs/export_openapi.py
@@ -25,6 +26,7 @@ python docs/export_openapi.py
 | `GET` | `/api/v1/prices` | 批量查询食材价格 |
 | `GET` | `/api/v1/prices/{ingredient}` | 查询单个食材价格 |
 | `GET` | `/api/v1/prices/catalog` | 列出所有已知食材 |
+| `GET` | `/api/v1/prices/status` | 官方批发价抓取状态与健康度 |
 
 价格接口返回的 `unit` / `unitPrice` 与模型 Function Calling 看到的是同一份数据，
 可以直接拿来对账。
@@ -38,7 +40,8 @@ python docs/export_openapi.py
   唯一例外是 `tips` 最后一条由后端补上的成本说明。
 - **价格来源**：购物清单每一项都有 `priceSource`（`官方批发价` 或 `项目示例价`）和
   `priceDate`；`priceKnown` 标记是否有可用价格，`priceSummary.unknownCount` 统计缺价项。
-  缺价食材不会计入金额合计，因此预算结论需要结合缺价提示理解。
+- **成本口径与完整性**：`costSummary.knownCost` 是按实际用量的已知成本，`knownPackCost` 是按整包；
+  `complete=false` 表示有缺价项，合计只覆盖已知部分，不能当成完整预算。`basis` 记录比较口径。
 
 ## 错误响应
 

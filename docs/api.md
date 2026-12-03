@@ -86,7 +86,8 @@ curl -X POST http://localhost:8080/api/v1/plans \
       "category": "蔬菜",
       "usedIn": ["清炒西兰花"],
       "priceSource": "项目示例价",
-      "priceDate": null
+      "priceDate": null,
+      "priceKnown": true
     }
   ],
   "toolCalls": [
@@ -112,6 +113,13 @@ curl -X POST http://localhost:8080/api/v1/plans \
     "sampleCount": 26,
     "unknownCount": 0,
     "latestOfficialDate": null
+  },
+  "costSummary": {
+    "knownCost": 93.57,
+    "knownPackCost": 221.00,
+    "unknownCount": 0,
+    "complete": true,
+    "basis": "exact"
   }
 }
 ```
@@ -129,6 +137,11 @@ curl -X POST http://localhost:8080/api/v1/plans \
     购物清单每一项都标明价格来自 `官方批发价` 还是 `项目示例价`，`priceDate` 是官方价发布日期。
     `priceSummary` 汇总两者条数，前端页脚据此如实说明价格出处，不会声称全部来自官方数据。
     `shoppingList[].priceKnown` 标记是否有可用于估算的价格；`unknownCount` 统计缺价项。缺价项的金额不会计入成本合计，预算结论因此不完整。
+
+!!! note "`costSummary`：金额的口径和完整性"
+    `knownCost` 是有价格的条目按实际用量的合计，`knownPackCost` 是按整包的合计。
+    `complete=false` 时说明有 `unknownCount` 项缺价，合计只覆盖已知部分，不能当成完整预算。
+    `basis` 记录预算比较用的口径，当前固定为 `exact`（按实际用量）。
 
 !!! note "`toolCalls` 的作用"
     这个字段记录了模型实际发起过的函数调用，是验证 Function Calling 是否生效的直接证据。
@@ -196,10 +209,32 @@ curl "http://localhost:8080/api/v1/prices?names=番茄,鸡蛋"
 
 ```json
 {
-  "count": 46,
+  "count": 152,
   "ingredients": ["五花肉", "冬瓜", "土豆", "大米", "…"]
 }
 ```
+
+## GET /api/v1/prices/status
+
+查询官方批发价抓取的健康状态。抓取失败时价格会保留上一次的值，这个接口是唯一能区分
+「价格没变」和「抓取已经坏了」的地方。
+
+```json
+{
+  "lastAttemptAt": "2026-12-03T15:30:00+08:00",
+  "lastSuccessAt": "2026-12-03T15:30:02+08:00",
+  "lastSuccessDate": "2026-12-03",
+  "parsedCount": 9,
+  "updatedCount": 9,
+  "missingCategories": [],
+  "parseErrors": 0,
+  "lastError": null,
+  "healthy": true
+}
+```
+
+`missingCategories` 列出日报里预期出现却没解析到的品类；`parseErrors` 是看起来像价格行、
+但数字读不出来的条数——两者一起能区分「今天没数据」和「页面结构变了」。
 
 ## Actuator
 
