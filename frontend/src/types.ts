@@ -41,12 +41,13 @@ export interface ShoppingItem {
   estimatedCost: number
   category: string
   usedIn: string[]
-  /** 价格来源：官方批发价 或 项目示例价 */
+  /** 价格来源或缺价原因 */
   priceSource: string
   /** 价格来源日期，示例价为空 */
   priceDate: string | null
   /** 是否有可用于估算的价格 */
   priceKnown: boolean
+  packCost: number
 }
 
 export interface ToolInvocation {

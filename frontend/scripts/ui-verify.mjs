@@ -106,6 +106,17 @@ try {
   check(toolName.includes('lookupIngredientPrice'), `函数名正确（${toolName}）`)
 
   console.log('=== 勾选购物清单 ===')
+  const stats = page.locator('.results-overview .stat-value')
+  const money = async index => Number((await stats.nth(index).innerText()).replace('¥', ''))
+  const budget = await money(0)
+  const pack = await money(2)
+  if (pack > budget) {
+    check((await page.locator('.results-overview').innerText()).includes('整包采购预计超出预算'), '整包超支单独提示')
+  }
+  await page.getByTestId('whole-packs').check()
+  check(await stats.nth(4).innerText() === Math.round(pack / budget * 100) + '%', '整包预算占用显示完整比例')
+  const prices = await page.locator('.shop-cost').allInnerTexts()
+  check(Math.abs(prices.reduce((sum, price) => sum + Number(price.replace('¥', '')), 0) - pack) < 0.01, '整包明细与合计一致')
   const firstItem = page.locator('.shop-item').first()
   await firstItem.locator('input[type="checkbox"]').check()
   await page.waitForTimeout(300)
@@ -121,6 +132,8 @@ try {
   check(filename.endsWith('.txt'), `下载文件名正确（${filename}）`)
   const downloadPath = await download.path()
   check(Boolean(downloadPath), '购物清单文件已下载')
+  const exported = (await import('node:fs')).readFileSync(downloadPath, 'utf8')
+  check(exported.includes('【采购清单】整包') && exported.includes('[x]'), '导出保留整包口径和勾选状态')
 
   const notice = await page.locator('text=已下载购物清单').count()
   check(notice > 0, '界面显示导出成功提示')

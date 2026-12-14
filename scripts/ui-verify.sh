@@ -22,6 +22,9 @@ if [[ -z "${JAVA_HOME:-}" && -d "$LOCAL_JDK" ]]; then
   export JAVA_HOME="$LOCAL_JDK"
 fi
 if [[ -n "${JAVA_HOME:-}" ]]; then
+  if command -v cygpath >/dev/null 2>&1; then
+    JAVA_HOME="$(cygpath -u "$JAVA_HOME")"
+  fi
   export PATH="$JAVA_HOME/bin:$PATH"
 fi
 [[ -d "$LOCAL_MAVEN" ]] && export PATH="$LOCAL_MAVEN:$PATH"
@@ -48,6 +51,7 @@ echo "==> backend on :$BACKEND_PORT"
 JAR="$(ls -t "$ROOT/backend"/target/meal-planner-backend-*.jar 2>/dev/null | grep -v '/original-' | head -n 1)"
 [[ -n "$JAR" ]] || { echo "backend jar not found; run mvn package first"; exit 1; }
 java -Dfile.encoding=UTF-8 -jar "$JAR" \
+  --mealplanner.prices.moa-sync.enabled=false --mealplanner.prices.snapshot-path= \
   --server.port="$BACKEND_PORT" \
   --spring.ai.openai.base-url="http://127.0.0.1:$MOCK_PORT" \
   --spring.ai.openai.api-key=mock \
@@ -64,7 +68,7 @@ curl -fsS "http://127.0.0.1:$BACKEND_PORT/actuator/health" > /dev/null 2>&1 || {
 echo "    backend is up"
 
 echo "==> frontend dev server on :$FRONTEND_PORT"
-(cd "$ROOT/frontend" && npx vite --host 127.0.0.1 --port "$FRONTEND_PORT" > "$SCRATCH/frontend.log" 2>&1) &
+(cd "$ROOT/frontend" && VITE_API_TARGET="http://127.0.0.1:$BACKEND_PORT" exec node node_modules/vite/bin/vite.js --strictPort --host 127.0.0.1 --port "$FRONTEND_PORT" > "$SCRATCH/frontend.log" 2>&1) &
 FRONTEND_PID=$!
 for _ in $(seq 1 80); do
   curl -fsS "http://127.0.0.1:$FRONTEND_PORT/" > /dev/null 2>&1 && break

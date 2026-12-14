@@ -87,7 +87,8 @@ curl -X POST http://localhost:8080/api/v1/plans \
       "usedIn": ["清炒西兰花"],
       "priceSource": "项目示例价",
       "priceDate": null,
-      "priceKnown": true
+      "priceKnown": true,
+      "packCost": 6.8
     }
   ],
   "toolCalls": [
@@ -141,7 +142,8 @@ curl -X POST http://localhost:8080/api/v1/plans \
 !!! note "`costSummary`：金额的口径和完整性"
     `knownCost` 是有价格的条目按实际用量的合计，`knownPackCost` 是按整包的合计。
     `complete=false` 时说明有 `unknownCount` 项缺价，合计只覆盖已知部分，不能当成完整预算。
-    `basis` 记录预算比较用的口径，当前固定为 `exact`（按实际用量）。
+    `basis` 记录预算比较用的口径，选菜默认按用量（exact）。页面可切换整包预算占用，已购、待购和导出金额随之切换，菜品保持不变。
+    每行的 packCost 为整包估价。同名食材按单位族分行；暂无报价或单位不匹配时，priceKnown 为 false，两个金额字段均以 0 占位。
 
 !!! note "`toolCalls` 的作用"
     这个字段记录了模型实际发起过的函数调用，是验证 Function Calling 是否生效的直接证据。

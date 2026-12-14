@@ -4,7 +4,7 @@ import PlanForm from '@/components/PlanForm.vue'
 import RecipeCard from '@/components/RecipeCard.vue'
 import ShoppingList from '@/components/ShoppingList.vue'
 import { createPlan } from '@/api/client'
-import { formatQuantity } from '@/utils/format'
+import { formatQuantity, shoppingKey } from '@/utils/format'
 import type { PlanRequest, PlanResponse } from '@/types'
 
 const loading = ref(false)
@@ -63,9 +63,16 @@ function saveHistory(next: PlanResponse[]): void {
   }
 }
 
+function progressFor(entry: PlanResponse) {
+  const saved = loadChecked(planKey(entry))
+  return new Set(entry.shoppingList.filter(item =>
+    saved.has(shoppingKey(item)) || saved.has(item.name)).map(shoppingKey))
+}
+
 function restorePlan(entry: PlanResponse): void {
   response.value = entry
-  checkedItems.value = loadChecked(planKey(entry))
+  checkedItems.value = progressFor(entry)
+  error.value = ''
   exportNotice.value = ''
 }
 
@@ -76,14 +83,12 @@ const unknownPriceCount = computed(() => response.value?.priceSummary?.unknownCo
 const costSummary = computed(() => response.value?.costSummary ?? null)
 const budgetComplete = computed(() => costSummary.value?.complete ?? true)
 const pricedItemCount = computed(() => (response.value?.shoppingList.length ?? 0) - unknownPriceCount.value)
-const overBudget = computed(() => {
-  if (!plan.value || !budget.value) return false
-  return plan.value.estimatedShoppingCost > budget.value || (unknownPriceCount.value > 0 && packCost.value > budget.value)
-})
-const budgetUsage = computed(() => {
-  if (!plan.value || !budget.value) return 0
-  return Math.min(100, Math.round((plan.value.estimatedShoppingCost / budget.value) * 100))
-})
+const wholePacks = ref(false)
+const canComparePacks = computed(() => response.value?.shoppingList.every(item => Number.isFinite(item.packCost)))
+const usePacks = computed(() => wholePacks.value && !!canComparePacks.value)
+const selectedCost = computed(() => usePacks.value ? packCost.value : plan.value?.estimatedShoppingCost ?? 0)
+const overBudget = computed(() => selectedCost.value > budget.value)
+const budgetUsage = computed(() => budget.value ? Math.round(selectedCost.value / budget.value * 100) : 0)
 
 /**
  * Say where the prices actually came from instead of claiming they are all official:
@@ -91,11 +96,12 @@ const budgetUsage = computed(() => {
  */
 const priceSourceNote = computed(() => {
   const summary = response.value?.priceSummary
-  if (!summary || summary.officialCount + summary.sampleCount === 0) {
+  if (summary && !pricedItemCount.value) return '本单暂无可用报价'
+  if (!summary) {
     return '价格为项目内置示例价，未接入官方数据'
   }
   if (summary.officialCount === 0) {
-    return `本单 ${summary.sampleCount} 项均为项目示例价，官方批发价暂未覆盖`
+    return `本单 ${summary.sampleCount} 项为项目示例价，官方批发价暂未覆盖`
   }
   const date = summary.latestOfficialDate ? `（${summary.latestOfficialDate}）` : ''
   const sample = summary.sampleCount > 0 ? `，${summary.sampleCount} 项为项目示例价` : ''
@@ -109,7 +115,7 @@ async function onSubmit(request: PlanRequest) {
   try {
     const created = await createPlan(request)
     response.value = created
-    checkedItems.value = loadChecked(planKey(created))
+    checkedItems.value = progressFor(created)
     history.value = [created, ...history.value.filter((entry) => planKey(entry) !== planKey(created))].slice(0, 5)
     saveHistory(history.value)
   }
@@ -155,10 +161,10 @@ function buildExportText(): string {
     lines.push('')
   }
 
-  lines.push('【采购清单】')
+  lines.push('【采购清单】' + (usePacks.value ? '整包' : '按用量') + '，缺价项不计入合计')
   for (const item of current.shoppingList) {
-    const mark = checkedItems.value.has(item.name) ? '[x]' : '[ ]'
-    lines.push(`${mark} ${item.name} ${formatQuantity(item.quantity, item.unit)}  ¥${item.estimatedCost.toFixed(2)}`)
+    const mark = checkedItems.value.has(shoppingKey(item)) ? '[x]' : '[ ]'
+    lines.push(`${mark} ${item.name} ${formatQuantity(item.quantity, item.unit)}  ${item.priceKnown ? "¥" + (usePacks.value ? item.packCost : item.estimatedCost).toFixed(2) : "价格待定"}`)
   }
   lines.push('')
   lines.push(`合计：¥${current.plan.estimatedShoppingCost.toFixed(2)}（整包购买 ¥${current.shoppingPackCost.toFixed(2)}）/ 预算 ¥${current.requestEcho.budget}`)
@@ -240,6 +246,10 @@ async function copyToClipboard() {
           菜单总览
           <span class="badge">{{ plan.days.length }} 天 · {{ plan.summary }}</span>
         </h2>
+        <label v-if="canComparePacks" class="actions">
+          <input type="checkbox" v-model="wholePacks" data-testid="whole-packs" />
+          按整包计算预算占用和清单金额
+        </label>
         <div class="summary-grid">
           <div class="stat">
             <div class="stat-label">采购预算</div>
@@ -247,15 +257,15 @@ async function copyToClipboard() {
           </div>
           <div class="stat">
             <div class="stat-label" :title="budgetComplete ? '按实际用量的已知成本' : '仅统计有价格的条目'">
-              {{ budgetComplete ? '实际预估' : '已知成本' }}
+              {{ budgetComplete ? '按用量估算' : '已知用量成本' }}
             </div>
-            <div class="stat-value" :class="overBudget ? 'over' : 'ok'">
+            <div class="stat-value" :class="{ over: plan.estimatedShoppingCost > budget }">
               ¥{{ plan.estimatedShoppingCost.toFixed(2) }}
             </div>
           </div>
           <div class="stat">
-            <div class="stat-label" title="超市按整包售卖时的实际支出">整包采购</div>
-            <div class="stat-value">¥{{ packCost.toFixed(2) }}</div>
+            <div class="stat-label" title="按现有包装规格估算采购金额">整包采购</div>
+            <div class="stat-value" :class="{ over: packCost > budget }">¥{{ packCost.toFixed(2) }}</div>
           </div>
           <div class="stat">
             <div class="stat-label">菜品总数</div>
@@ -265,14 +275,14 @@ async function copyToClipboard() {
           </div>
           <div class="stat">
             <div class="stat-label">预算占用</div>
-            <div class="stat-value" :class="overBudget ? 'over' : 'ok'">{{ budgetUsage }}%</div>
+            <div class="stat-value" :class="overBudget ? 'over' : budgetComplete ? 'ok' : ''">{{ budgetUsage }}%</div>
           </div>
         </div>
         <div class="progress-track">
           <div
             class="progress-fill"
             :class="{ over: overBudget }"
-            :style="{ width: `${budgetUsage}%` }"
+            :style="{ width: `${Math.min(100, budgetUsage)}%` }"
           ></div>
         </div>
         <div v-if="!budgetComplete" class="alert alert-info" style="margin: 12px 0 0">
@@ -280,7 +290,13 @@ async function copyToClipboard() {
           另有 {{ unknownPriceCount }} 项缺价，合计未包含，预算结论不完整，请核实价格后再采购。
         </div>
         <div v-if="overBudget" class="alert alert-info" style="margin: 12px 0 0">
-          预估采购成本超出预算，可减少菜品或份量后重新规划。
+          {{ usePacks ? '整包采购' : '按用量估算' }}超出预算 ¥{{ (selectedCost - budget).toFixed(2) }}。
+        </div>
+        <div v-else-if="packCost > budget" class="alert alert-info">
+          整包采购预计超出预算 ¥{{ (packCost - budget).toFixed(2) }}。
+        </div>
+        <div class="shop-qty">
+          批发价和示例价仅供估算，门店零售价可能不同。
         </div>
         <ul v-if="plan.tips?.length" class="tips">
           <li v-for="(tip, index) in plan.tips" :key="index">{{ tip }}</li>
@@ -309,7 +325,7 @@ async function copyToClipboard() {
           <span class="badge">{{ response?.shoppingList.length ?? 0 }} 项</span>
         </h2>
         <div class="shopping-layout">
-          <ShoppingList :items="response!.shoppingList" :checked="checkedItems" @toggle="toggleItem" />
+          <ShoppingList :whole-packs="usePacks" :items="response!.shoppingList" :checked="checkedItems" @toggle="toggleItem" />
           <aside>
             <div class="side-card">
               <h4>导出</h4>

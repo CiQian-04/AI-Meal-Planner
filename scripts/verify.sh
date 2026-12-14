@@ -34,6 +34,9 @@ if [[ -z "${JAVA_HOME:-}" && -d "$LOCAL_JDK" ]]; then
   export JAVA_HOME="$LOCAL_JDK"
 fi
 if [[ -n "${JAVA_HOME:-}" ]]; then
+  if command -v cygpath >/dev/null 2>&1; then
+    JAVA_HOME="$(cygpath -u "$JAVA_HOME")"
+  fi
   export PATH="$JAVA_HOME/bin:$PATH"
 fi
 [[ -d "$LOCAL_MAVEN" ]] && export PATH="$LOCAL_MAVEN:$PATH"
@@ -68,6 +71,7 @@ step "启动后端 (:$BACKEND_PORT)"
 JAR="$(ls -t "$ROOT/backend"/target/meal-planner-backend-*.jar 2>/dev/null | grep -v '/original-' | head -n 1)"
 [[ -n "$JAR" ]] || { echo "backend jar not found; run mvn package first"; exit 1; }
 java -Dfile.encoding=UTF-8 -jar "$JAR" \
+  --mealplanner.prices.moa-sync.enabled=false --mealplanner.prices.snapshot-path= \
   --server.port="$BACKEND_PORT" \
   --spring.ai.openai.base-url="http://127.0.0.1:$MOCK_PORT" \
   --spring.ai.openai.api-key=mock \
@@ -79,13 +83,17 @@ for _ in $(seq 1 80); do
   sleep 0.5
 done
 curl -fsS "http://127.0.0.1:$BACKEND_PORT/actuator/health" > /dev/null 2>&1
-check $? "后端健康检查通过"
+if [[ $? -ne 0 ]] || ! kill -0 "$BACKEND_PID" 2>/dev/null; then
+  tail -20 "$OUT/backend.log"
+  exit 1
+fi
+check 0 "后端健康检查通过"
 
 step "POST /api/v1/plans （3 天 / 不吃辣 / 预算 100 元）"
 code=$(curl -s --max-time 120 -o "$OUT/plan.json" -w '%{http_code}' \
   -X POST "http://127.0.0.1:$BACKEND_PORT/api/v1/plans" \
   -H 'Content-Type: application/json' \
-  -d '{"days":3,"avoidSpicy":true,"budget":100,"mealsPerDay":3,"servings":2,"preferences":["清淡"],"excludedIngredients":[]}')
+  -d '{"days":3,"avoidSpicy":true,"budget":100,"mealsPerDay":3,"servings":2,"preferences":["\u6e05\u6de1"],"excludedIngredients":[]}')
 echo "  HTTP $code"
 check "$([ "$code" = "200" ] && echo 0 || echo 1)" "规划接口返回 200"
 
@@ -153,19 +161,19 @@ plain_cost=$(plan_cost "$WIN_OUT/plan.json")
 echo pack > "$OUT/style.txt"
 curl -s --max-time 120 -o "$OUT/plan-pack.json" -X POST "http://127.0.0.1:$BACKEND_PORT/api/v1/plans" \
   -H 'Content-Type: application/json' \
-  -d '{"days":3,"avoidSpicy":true,"budget":100,"mealsPerDay":3,"servings":2,"preferences":["清淡"],"excludedIngredients":[]}' > /dev/null
+  -d '{"days":3,"avoidSpicy":true,"budget":100,"mealsPerDay":3,"servings":2,"preferences":["\u6e05\u6de1"],"excludedIngredients":[]}' > /dev/null
 pack_cost=$(plan_cost "$WIN_OUT/plan-pack.json")
 echo kg > "$OUT/style.txt"
 curl -s --max-time 120 -o "$OUT/plan-kg.json" -X POST "http://127.0.0.1:$BACKEND_PORT/api/v1/plans" \
   -H 'Content-Type: application/json' \
-  -d '{"days":3,"avoidSpicy":true,"budget":100,"mealsPerDay":3,"servings":2,"preferences":["清淡"],"excludedIngredients":[]}' > /dev/null
+  -d '{"days":3,"avoidSpicy":true,"budget":100,"mealsPerDay":3,"servings":2,"preferences":["\u6e05\u6de1"],"excludedIngredients":[]}' > /dev/null
 kg_cost=$(plan_cost "$WIN_OUT/plan-kg.json")
 echo plain > "$OUT/style.txt"
 echo "  绝对用量 ¥$plain_cost / 包装规格 ¥$pack_cost / 千克数值 ¥$kg_cost"
 same=$(python -c "
 import sys
 values = [float(v) for v in sys.argv[1:4]]
-print(0 if max(values) - min(values) <= 0.05 else 1)" "$plain_cost" "$pack_cost" "$kg_cost")
+print(0 if min(values) > 0 and max(values) - min(values) <= 0.05 else 1)" "$plain_cost" "$pack_cost" "$kg_cost")
 check "$same" "三种计量写法算出的采购成本一致"
 
 step "菜谱库的用量是权威值，模型改不坏"

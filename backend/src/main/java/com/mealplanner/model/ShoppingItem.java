@@ -9,7 +9,9 @@ package com.mealplanner.model;
  * @param estimatedCost estimated cost in CNY
  * @param category shopping category
  * @param usedIn recipes that consume this ingredient
- * @param priceSource where the price came from: {@code 官方批发价} or {@code 项目示例价}
+ * @param priceSource price origin or reason the line cannot be priced
+ * @param priceKnown whether this quantity can be priced
+ * @param packCost cost of whole packs for this line
  * @param priceDate publication date of the price, empty for the bundled sample prices
  */
 public record ShoppingItem(
@@ -21,7 +23,8 @@ public record ShoppingItem(
 		java.util.List<String> usedIn,
 		String priceSource,
 		String priceDate,
-		boolean priceKnown) {
+		boolean priceKnown,
+		double packCost) {
 
 	/** Short label for a price that comes from the official daily bulletin. */
 	public static final String SOURCE_OFFICIAL = "官方批发价";

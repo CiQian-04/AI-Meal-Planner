@@ -43,6 +43,8 @@ python docs/export_openapi.py
 - **成本口径与完整性**：`costSummary.knownCost` 是按实际用量的已知成本，`knownPackCost` 是按整包；
   `complete=false` 表示有缺价项，合计只覆盖已知部分，不能当成完整预算。`basis` 记录比较口径。
 
+每行 `packCost` 为整包估价。同名食材按单位族分行，无法换算时标为“单位不匹配”，没有报价时标为“暂无报价”。两者均计入缺价行数。
+
 ## 错误响应
 
 | 状态码 | 场景 |

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ShoppingItem } from '@/types'
-import { formatQuantity } from '@/utils/format'
+import { formatQuantity, shoppingKey } from '@/utils/format'
 
 const props = defineProps<{
   items: ShoppingItem[]
   checked: Set<string>
+  wholePacks: boolean
 }>()
 
 const emit = defineEmits<{
@@ -25,14 +26,14 @@ const grouped = computed(() => {
 
 const checkedCost = computed(() =>
   props.items
-    .filter((item) => props.checked.has(item.name))
-    .reduce((sum, item) => sum + item.estimatedCost, 0),
+    .filter((item) => props.checked.has(shoppingKey(item)))
+    .reduce((sum, item) => sum + (props.wholePacks ? item.packCost : item.estimatedCost), 0),
 )
 
 const remainingCost = computed(() =>
   props.items
-    .filter((item) => !props.checked.has(item.name))
-    .reduce((sum, item) => sum + item.estimatedCost, 0),
+    .filter((item) => !props.checked.has(shoppingKey(item)))
+    .reduce((sum, item) => sum + (props.wholePacks ? item.packCost : item.estimatedCost), 0),
 )
 
 function isChecked(name: string): boolean {
@@ -44,11 +45,11 @@ function isChecked(name: string): boolean {
   <div>
     <div class="summary-grid" style="margin-bottom: 14px">
       <div class="stat">
-        <div class="stat-label">已购金额</div>
+        <div class="stat-label">已购估算</div>
         <div class="stat-value ok">¥{{ checkedCost.toFixed(2) }}</div>
       </div>
       <div class="stat">
-        <div class="stat-label">待购金额</div>
+        <div class="stat-label">待购估算</div>
         <div class="stat-value">¥{{ remainingCost.toFixed(2) }}</div>
       </div>
       <div class="stat">
@@ -61,15 +62,15 @@ function isChecked(name: string): boolean {
       <div class="shop-group-title">{{ category }}</div>
       <label
         v-for="item in groupItems"
-        :key="item.name"
+        :key="shoppingKey(item)"
         class="shop-item"
       >
         <input
           type="checkbox"
-          :checked="isChecked(item.name)"
-          @change="emit('toggle', item.name)"
+          :checked="isChecked(shoppingKey(item))"
+          @change="emit('toggle', shoppingKey(item))"
         />
-        <span class="shop-name" :class="{ checked: isChecked(item.name) }">
+        <span class="shop-name" :class="{ checked: isChecked(shoppingKey(item)) }">
           {{ item.name }}
           <span class="shop-qty">{{ formatQuantity(item.quantity, item.unit) }}</span>
           <span v-if="item.usedIn?.length" class="shop-qty">· 用于 {{ item.usedIn.join('、') }}</span>
@@ -77,12 +78,12 @@ function isChecked(name: string): boolean {
             v-if="item.priceSource"
             class="shop-source"
             :class="{ official: item.priceSource === '官方批发价' }"
-            :title="item.priceDate ? `价格日期 ${item.priceDate}` : '项目内置示例价'"
+            :title="item.priceDate ? `价格日期 ${item.priceDate}` : item.priceSource"
           >{{ item.priceSource }}</span>
         </span>
-        <span class="shop-cost" :class="{ checked: isChecked(item.name) }">
-          <template v-if="item.category === '未知'">价格待定</template>
-          <template v-else>¥{{ item.estimatedCost.toFixed(2) }}</template>
+        <span class="shop-cost" :class="{ checked: isChecked(shoppingKey(item)) }">
+          <template v-if="!item.priceKnown">价格待定</template>
+          <template v-else>¥{{ (wholePacks ? item.packCost : item.estimatedCost).toFixed(2) }}</template>
         </span>
       </label>
     </div>

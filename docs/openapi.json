@@ -484,6 +484,10 @@
           },
           "priceKnown": {
             "type": "boolean"
+          },
+          "packCost": {
+            "type": "number",
+            "format": "double"
           }
         }
       },

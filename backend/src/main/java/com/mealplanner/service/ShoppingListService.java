@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
  * matches what the model was told during planning.
  *
  * <p>Amounts are grouped per unit family first, because the same ingredient can show up as grams
- * in one dish and as items in another. Each group is priced on its own, and the line total is the
+ * in one dish and as items in another. Each group is priced on its own, and the overall total is the
  * sum of them. On top of that the service also reports what the shopping trip really costs when
  * the shop only sells whole packs, which is the number a budget should really be compared with.
  */
@@ -33,7 +33,7 @@ public class ShoppingListService {
 	/**
 	 * The shopping list together with both cost figures.
 	 *
-	 * @param items one line per ingredient
+	 * @param items one line per ingredient and unit family
 	 * @param exactCost cost of exactly the amounts listed
 	 * @param packCost cost when the ingredients are bought in whole packs
 	 */
@@ -62,10 +62,14 @@ public class ShoppingListService {
 		for (var day : plan.days()) {
 			for (Recipe recipe : day.meals()) {
 				for (Ingredient ingredient : recipe.ingredients()) {
-					String key = ingredient.name().trim().toLowerCase(Locale.ROOT);
-					Accumulator acc = merged.computeIfAbsent(key,
-							k -> new Accumulator(ingredient.name()));
-					acc.add(ingredient.quantity(), ingredient.unit());
+					UnitSpec spec = UnitConverter.parse(ingredient.unit());
+					String unit = spec.isKnown() ? UnitConverter.canonicalUnit(spec)
+							: (ingredient.unit() == null ? "" : ingredient.unit().trim());
+					String name = ingredient.name().trim();
+					String key = name.toLowerCase(Locale.ROOT) + "|" + unit;
+					Accumulator acc = merged.computeIfAbsent(key, k -> new Accumulator(name, unit));
+					acc.quantity += spec.isKnown()
+							? UnitConverter.toBaseUnits(ingredient.quantity(), ingredient.unit()) : ingredient.quantity();
 					acc.usedIn.add(recipe.name());
 				}
 			}
@@ -77,28 +81,18 @@ public class ShoppingListService {
 
 		for (Accumulator acc : merged.values()) {
 			IngredientPrice price = priceService.lookup(acc.name);
-			double cost = 0.0;
-			double packed = 0.0;
-			for (Map.Entry<String, Double> bucket : acc.buckets.entrySet()) {
-				if (price == null || !price.found()) {
-					continue;
-				}
-				cost += IngredientPriceTools.costFromPrice(price, bucket.getValue(), bucket.getKey());
-				packed += packCostOf(price, bucket.getValue(), bucket.getKey());
-			}
+			boolean found = price != null && price.found() && price.unitPrice() > 0;
+			boolean known = found && UnitConverter.parse(acc.unit).isKnown()
+					&& UnitConverter.sameFamily(UnitConverter.parse(acc.unit), UnitConverter.parse(price.unit()))
+					&& UnitConverter.parse(price.unit()).baseSize() > 0;
+			double cost = known ? round(IngredientPriceTools.costFromPrice(price, acc.quantity, acc.unit)) : 0;
+			double packed = known ? round(packCostOf(price, acc.quantity, acc.unit)) : 0;
 			exactCost += cost;
 			packCost += packed;
-
-			items.add(new ShoppingItem(
-					acc.name,
-					round(acc.totalQuantity()),
-					acc.dominantUnit(),
-					round(cost),
-					price != null ? price.category() : "未知",
-					List.copyOf(acc.usedIn),
-					sourceLabel(price),
-					price != null ? price.priceDate() : null,
-					price != null && price.found()));
+			String source = known ? sourceLabel(price) : (found ? "单位不匹配" : "暂无报价");
+			items.add(new ShoppingItem(acc.name, round(acc.quantity), acc.unit, cost,
+					found ? price.category() : "未知", List.copyOf(acc.usedIn), source,
+					known ? price.priceDate() : null, known, packed));
 		}
 
 		items.sort((a, b) -> a.category().compareTo(b.category()));
@@ -144,41 +138,15 @@ public class ShoppingListService {
 		return Math.round(value * 100.0) / 100.0;
 	}
 
-	/** Collects every appearance of one ingredient, grouped by unit family. */
 	private static final class Accumulator {
 		private final String name;
-		private final Map<String, Double> buckets = new LinkedHashMap<>();
+		private final String unit;
+		private double quantity;
 		private final List<String> usedIn = new ArrayList<>();
 
-		private Accumulator(String name) {
+		private Accumulator(String name, String unit) {
 			this.name = name;
-		}
-
-		private void add(double quantity, String unit) {
-			UnitSpec spec = UnitConverter.parse(unit);
-			String key = spec.isKnown() ? UnitConverter.canonicalUnit(spec) : (unit == null ? "" : unit.trim());
-			double base = spec.isKnown()
-					? UnitConverter.toBaseUnits(quantity, unit)
-					: quantity;
-			buckets.merge(key, base, Double::sum);
-		}
-
-		/** Sum of all amounts, which is what the shopping list line shows. */
-		private double totalQuantity() {
-			return buckets.values().stream().mapToDouble(Double::doubleValue).sum();
-		}
-
-		/** The unit of the largest group, so the line reads like the ingredient it describes. */
-		private String dominantUnit() {
-			String best = "";
-			double bestAmount = -1;
-			for (Map.Entry<String, Double> bucket : buckets.entrySet()) {
-				if (bucket.getValue() > bestAmount) {
-					bestAmount = bucket.getValue();
-					best = bucket.getKey();
-				}
-			}
-			return best;
+			this.unit = unit;
 		}
 	}
 }

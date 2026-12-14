@@ -77,8 +77,8 @@ class ShoppingListServiceTests {
 	}
 
 	@Test
-	@DisplayName("同一食材单位不同时按数量累加")
-	void sameIngredientWithDifferentUnitsIsStillMerged() {
+	@DisplayName("克和个分行，无法换算的行标记缺价")
+	void incompatibleUnitsAreSeparated() {
 		MealPlan plan = plan(
 				recipe("菜一", new Ingredient("番茄", 200, "g", null)),
 				recipe("菜二", new Ingredient("番茄", 1, "个", null)));
@@ -86,7 +86,11 @@ class ShoppingListServiceTests {
 		List<ShoppingItem> items = service.build(plan);
 
 		ShoppingItem tomato = items.stream().filter(i -> i.name().equals("番茄")).findFirst().orElseThrow();
-		assertThat(tomato.quantity()).isEqualTo(201.0);
+		assertThat(tomato.quantity()).isEqualTo(200.0);
+		assertThat(items).hasSize(2);
+		assertThat(items.get(1).unit()).isEqualTo("个");
+		assertThat(items.get(1).priceKnown()).isFalse();
+		assertThat(items.get(1).priceSource()).isEqualTo("单位不匹配");
 	}
 
 	@Test
@@ -109,6 +113,7 @@ class ShoppingListServiceTests {
 
 		assertThat(shopping.exactCost()).isEqualTo(31.25);
 		assertThat(shopping.packCost()).isEqualTo(37.50);
+		assertThat(shopping.items().get(0).packCost()).isEqualTo(37.50);
 		assertThat(shopping.items().get(0).estimatedCost()).isEqualTo(31.25);
 	}
 

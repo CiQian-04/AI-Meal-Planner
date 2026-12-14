@@ -6,6 +6,10 @@
  * as the amount is big enough for them.
  */
 
+export function shoppingKey(item: { name: string, unit: string }): string {
+  return JSON.stringify([item.name, item.unit])
+}
+
 /** Format a quantity the way it would be written on a shopping list: `1250 g` -> `1.25 kg`. */
 export function formatQuantity(quantity: number, unit: string): string {
   if (!Number.isFinite(quantity)) {
