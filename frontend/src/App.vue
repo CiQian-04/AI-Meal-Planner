@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import PlanForm from '@/components/PlanForm.vue'
 import RecipeCard from '@/components/RecipeCard.vue'
 import ShoppingList from '@/components/ShoppingList.vue'
-import { createPlan } from '@/api/client'
+import { createPlan, swapDish } from '@/api/client'
 import { formatQuantity, shoppingKey } from '@/utils/format'
 import type { PlanRequest, PlanResponse } from '@/types'
 
@@ -22,7 +22,10 @@ const history = ref<PlanResponse[]>(loadHistory())
 /** A stable key for one plan, so its checkmarks survive a reload. */
 function planKey(current: PlanResponse): string {
   const names = current.plan.days.flatMap((day) => day.meals.map((meal) => meal.name)).join('|')
-  return `${current.requestEcho.days}:${current.requestEcho.budget}:${names}`
+  const { days, budget, servings, pantry, budgetBasis } = current.requestEcho
+  const base = `${days}:${budget}:${names}`
+  return servings === 2 && !pantry?.length && budgetBasis !== 'pack'
+    ? base : JSON.stringify([base, servings, budgetBasis, [...(pantry ?? [])].sort()])
 }
 
 function loadChecked(key: string): Set<string> {
@@ -70,6 +73,7 @@ function progressFor(entry: PlanResponse) {
 }
 
 function restorePlan(entry: PlanResponse): void {
+  wholePacks.value = entry.requestEcho.budgetBasis === 'pack'
   response.value = entry
   checkedItems.value = progressFor(entry)
   error.value = ''
@@ -96,6 +100,7 @@ const budgetUsage = computed(() => budget.value ? Math.round(selectedCost.value 
  */
 const priceSourceNote = computed(() => {
   const summary = response.value?.priceSummary
+  if (summary && !response.value?.shoppingList.length) return '家中已有全部食材，无需采购'
   if (summary && !pricedItemCount.value) return '本单暂无可用报价'
   if (!summary) {
     return '价格为项目内置示例价，未接入官方数据'
@@ -108,20 +113,38 @@ const priceSourceNote = computed(() => {
   return `本单 ${summary.officialCount} 项来自农业农村部批发价${date}${sample}`
 })
 
-async function onSubmit(request: PlanRequest) {
+function onSubmit(request: PlanRequest) {
+  return updatePlan(() => createPlan(request))
+}
+
+function replaceMeal(dayIndex: number, mealIndex: number) {
+  const current = response.value
+  if (!current || loading.value) return
+  const names = current.plan.days.flatMap(day => day.meals.map(meal => meal.name))
+  const index = dayIndex * current.requestEcho.mealsPerDay + mealIndex
+  return updatePlan(() => swapDish(current.requestEcho, names, index), current)
+}
+
+async function updatePlan(run: () => Promise<PlanResponse>, previous?: PlanResponse) {
   loading.value = true
   error.value = ''
   exportNotice.value = ''
   try {
-    const created = await createPlan(request)
-    response.value = created
-    checkedItems.value = progressFor(created)
+    const created = await run()
+    if (previous) {
+      const kept = created.shoppingList.filter(item => checkedItems.value.has(shoppingKey(item))
+        && previous.shoppingList.some(old => shoppingKey(old) === shoppingKey(item) && old.quantity >= item.quantity))
+      checkedItems.value = new Set(kept.map(shoppingKey))
+      saveChecked(planKey(created), checkedItems.value)
+      response.value = created
+    } else {
+      restorePlan(created)
+    }
     history.value = [created, ...history.value.filter((entry) => planKey(entry) !== planKey(created))].slice(0, 5)
     saveHistory(history.value)
   }
   catch (err) {
     error.value = err instanceof Error ? err.message : String(err)
-    response.value = null
   }
   finally {
     loading.value = false
@@ -150,6 +173,7 @@ function buildExportText(): string {
   lines.push(`生成条件：${current.requestEcho.days} 天 / 预算 ¥${current.requestEcho.budget} / ${current.requestEcho.avoidSpicy ? '不吃辣' : '不限口味'}`)
   lines.push('')
 
+  if (current.requestEcho.pantry?.length) lines.push('家中已有：' + current.requestEcho.pantry.join('、'))
   for (const day of current.plan.days) {
     lines.push(`【第 ${day.day} 天】`)
     for (const meal of day.meals) {
@@ -222,7 +246,7 @@ async function copyToClipboard() {
       <PlanForm :loading="loading" @submit="onSubmit" />
     </section>
 
-    <section v-if="history.length > 1" class="panel" style="margin-bottom: 18px">
+    <section v-if="history.length > 0" class="panel" style="margin-bottom: 18px">
       <h2 class="panel-title" style="font-size: 15px">
         最近计划
         <span class="badge">{{ history.length }} 份 · 勾选进度已保存</span>
@@ -233,9 +257,9 @@ async function copyToClipboard() {
           :key="index"
           type="button"
           class="btn btn-ghost btn-sm"
-          @click="restorePlan(entry)"
+          :disabled="loading" @click="restorePlan(entry)"
         >
-          {{ entry.requestEcho.days }} 天 · ¥{{ entry.requestEcho.budget }} · {{ entry.plan.summary.slice(0, 14) }}
+          {{ entry.requestEcho.days }} 天 · ¥{{ entry.requestEcho.budget }} · {{ entry.plan.summary?.slice(0, 14) }}
         </button>
       </div>
     </section>
@@ -246,6 +270,7 @@ async function copyToClipboard() {
           菜单总览
           <span class="badge">{{ plan.days.length }} 天 · {{ plan.summary }}</span>
         </h2>
+        <p v-if="response?.requestEcho.pantry?.length">免采购（库存充足） · {{ response.requestEcho.pantry.join('、') }}</p>
         <label v-if="canComparePacks" class="actions">
           <input type="checkbox" v-model="wholePacks" data-testid="whole-packs" />
           按整包计算预算占用和清单金额
@@ -308,13 +333,14 @@ async function copyToClipboard() {
           菜谱安排
           <span class="badge">共 {{ plan.days.length }} 天</span>
         </h2>
-        <div v-for="day in plan.days" :key="day.day">
+        <div v-for="(day, dayIndex) in plan.days" :key="day.day">
           <div class="day-header">
             <h3>第 {{ day.day }} 天 · {{ day.label }}</h3>
-            <span class="cost">预估 ¥{{ day.estimatedCost.toFixed(2) }}</span>
+            <span class="cost">用量成本（含库存） ¥{{ day.estimatedCost.toFixed(2) }}</span>
           </div>
           <div class="recipe-grid">
-            <RecipeCard v-for="(meal, index) in day.meals" :key="`${day.day}-${index}`" :recipe="meal" />
+            <RecipeCard v-for="(meal, index) in day.meals" :key="`${day.day}-${index}`" :recipe="meal"
+              :disabled="loading" @swap="replaceMeal(dayIndex, index)" />
           </div>
         </div>
       </section>

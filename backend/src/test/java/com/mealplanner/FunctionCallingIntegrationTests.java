@@ -188,6 +188,40 @@ class FunctionCallingIntegrationTests {
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 	}
 
+	@Test
+	void packSelectionAndSwapRespectPantryAndKeepOtherSlots() {
+		stub.reset();
+		var request = new PlanRequest(3, true, 100.0, 3, 2, List.of(), List.of("牛肉"), "ANY",
+				"pack", List.of("盐", "食用油"));
+		var before = mealPlanService.plan(request);
+		assertThat(before.costSummary().basis()).isEqualTo("pack");
+		assertThat(before.shoppingPackCost()).isLessThanOrEqualTo(100);
+		var dishes = before.plan().days().stream().flatMap(day -> day.meals().stream())
+				.map(meal -> meal.name()).toList();
+		var result = client().post().uri("/api/v1/plans/swap").contentType(MediaType.APPLICATION_JSON)
+				.body(new com.mealplanner.model.SwapRequest(request, dishes, 4))
+				.retrieve().body(PlanResponse.class);
+		var names = result.plan().days().stream().flatMap(day -> day.meals().stream())
+				.map(meal -> meal.name()).toList();
+		assertThat(names).hasSize(9).doesNotHaveDuplicates().doesNotContain(dishes.get(4));
+		for (int i = 0; i < 9; i++) {
+			if (i != 4) assertThat(names.get(i)).isEqualTo(dishes.get(i));
+		}
+		assertThat(result.toolCalls()).isEmpty();
+		assertThat(result.shoppingList()).allSatisfy(item ->
+				assertThat(item.name()).isNotIn("盐", "食用油", "牛肉"));
+		assertThat(result.shoppingPackCost()).isEqualTo(result.costSummary().knownPackCost());
+	}
+
+	@Test
+	void invalidSwapIsRejectedBeforeModelCall() {
+		var request = new PlanRequest(1, true, 100.0, 1, 2, List.of(), List.of());
+		var status = client().post().uri("/api/v1/plans/swap").contentType(MediaType.APPLICATION_JSON)
+				.body(new com.mealplanner.model.SwapRequest(request, List.of("番茄炒蛋"), 1))
+				.exchange((req, res) -> res.getStatusCode());
+		assertThat(status).isEqualTo(HttpStatus.BAD_REQUEST);
+	}
+
 	/** A rest client bound to the randomly assigned test port. */
 	private RestClient client() {
 		return restClientBuilder.baseUrl("http://127.0.0.1:" + port).build();

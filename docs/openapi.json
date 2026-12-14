@@ -71,6 +71,37 @@
         }
       }
     },
+    "/api/v1/plans/swap": {
+      "post": {
+        "tags": [
+          "菜谱规划"
+        ],
+        "summary": "替换一道菜并重算采购清单",
+        "operationId": "swap",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/prices": {
       "get": {
         "tags": [
@@ -230,6 +261,20 @@
           "staplePreference": {
             "type": "string",
             "pattern": "ANY|RICE|NOODLES"
+          },
+          "budgetBasis": {
+            "type": "string",
+            "pattern": "exact|pack"
+          },
+          "pantry": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "minLength": 0
+            },
+            "maxItems": 200,
+            "minItems": 0
           }
         },
         "required": [
@@ -504,6 +549,35 @@
             "type": "string"
           }
         }
+      },
+      "SwapRequest": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/PlanRequest"
+          },
+          "dishes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 0
+            },
+            "maxItems": 70,
+            "minItems": 1
+          },
+          "index": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 69,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "dishes",
+          "index",
+          "request"
+        ]
       },
       "PriceSyncStatus": {
         "type": "object",

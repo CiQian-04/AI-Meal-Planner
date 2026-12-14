@@ -162,7 +162,7 @@ public class RecipeBinder {
 	}
 
 	/** Sum the ingredient costs of a day using the same price database the shopping list uses. */
-	private double dayCost(List<Recipe> meals) {
+	double dayCost(List<Recipe> meals) {
 		double total = 0.0;
 		for (Recipe meal : meals) {
 			for (Ingredient ingredient : meal.ingredients()) {

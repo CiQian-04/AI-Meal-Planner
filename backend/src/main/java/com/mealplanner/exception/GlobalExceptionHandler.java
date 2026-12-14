@@ -37,6 +37,13 @@ public class GlobalExceptionHandler {
 				400, "Bad Request", "请求体格式错误，无法解析为 JSON", request.getRequestURI(), Map.of()));
 	}
 
+	@ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+	public ResponseEntity<ApiError> handleStatus(org.springframework.web.server.ResponseStatusException ex,
+			HttpServletRequest request) {
+		return ResponseEntity.status(ex.getStatusCode()).body(new ApiError(ex.getStatusCode().value(),
+				"Request failed", ex.getReason(), request.getRequestURI(), Map.of()));
+	}
+
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiError> handleGeneric(Exception ex, HttpServletRequest request) {
 		log.error("Unhandled error on {} {}", request.getMethod(), request.getRequestURI(), ex);

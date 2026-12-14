@@ -7,6 +7,10 @@ import com.mealplanner.model.PlanResponse;
 import com.mealplanner.model.Recipe;
 import com.mealplanner.model.RecipeTemplate;
 import com.mealplanner.model.ShoppingItem;
+import com.mealplanner.model.SwapRequest;
+import java.util.Comparator;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.mealplanner.tool.ToolCallRecordingAdvisor;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,6 +97,12 @@ public class MealPlanService {
 		List<RecipeTemplate> eligible = recipeLibrary.eligible(request);
 		MenuPlanner.Menu menu = menuPlanner.select(request, eligible);
 		List<RecipeTemplate> chosen = menu.dishes();
+		if (chosen.size() < request.daysOrDefault() * request.mealsPerDayOrDefault()) {
+			throw invalid("符合条件的菜品不足，请减少天数、每日菜数或调整偏好");
+		}
+		if ("pack".equals(request.budgetBasis()) || !request.pantry().isEmpty()) {
+			chosen = selectForPurchase(request, eligible, chosen);
+		}
 
 		String user = userPrompt(request);
 		if (attempt > 1) {
@@ -135,42 +145,108 @@ public class MealPlanService {
 		// Pull the plan back onto the dishes the backend chose: anything the model made up, or
 		// that repeats one already used, is swapped for a chosen dish, and every dish gets the
 		// authored amounts.
-		MealPlan bound = recipeBinder.bind(plan, chosen, request.servingsOrDefault());
+		// Limit model output to the requested slots. Missing days are filled by complete().
+		List<DayPlan> slots = new ArrayList<>();
+		for (int i = 0; i < request.daysOrDefault(); i++) {
+			var day = i < plan.days().size() ? plan.days().get(i) : null;
+			var meals = day == null || day.meals() == null ? List.<Recipe>of()
+					: day.meals().stream().limit(request.mealsPerDayOrDefault()).toList();
+			slots.add(new DayPlan(i + 1, day == null ? "第 " + (i + 1) + " 天" : day.label(), meals, 0));
+		}
+		var ordered = new MealPlan(slots, 0, 0, plan.summary(), plan.tips(), List.of());
+		MealPlan bound = recipeBinder.bind(ordered, chosen, request.servingsOrDefault());
 		bound = recipeBinder.complete(bound, chosen, request.mealsPerDayOrDefault(), request.servingsOrDefault());
 
 		// The model writes quantities in whatever convention it feels like; normalise them before
 		// anything is merged or priced, so every later number is built on a real amount.
 		MealPlan normalized = quantityNormalizer.normalize(bound);
-		ShoppingListService.ShoppingList shopping = shoppingListService.buildDetailed(normalized);
+		return price(request, normalized, invocations);
+	}
+
+	private PlanResponse price(PlanRequest request, MealPlan normalized, List<PlanResponse.ToolInvocation> invocations) {
+		var shopping = shoppingListService.buildDetailed(normalized, request.pantry());
 		double shoppingCost = shopping.exactCost();
 		double packCost = shopping.packCost();
 
 		int unknownCount = (int) shopping.items().stream().filter(item -> !item.priceKnown()).count();
 		MealPlan enriched = new MealPlan(
 				normalized.days(),
-				normalized.estimatedTotalCost(),
+				Math.round(normalized.days().stream().mapToDouble(DayPlan::estimatedCost).sum() * 100) / 100.0,
 				shoppingCost,
 				stripCostFigures(normalized.summary()),
 				tipsWithCostLine(normalized.tips(), shoppingCost, packCost, unknownCount),
 				invocations.stream().map(PlanResponse.ToolInvocation::tool).distinct().toList());
 
-		log.info("Generated plan for {} days, budget {} CNY, shopping cost {} CNY, pack cost {} CNY, {} tool calls, "
-						+ "{} of {} chosen dishes used, portions {}%",
-				request.daysOrDefault(), request.budget(), shoppingCost, packCost, invocations.size(),
-				distinctDishCount(enriched.days()), chosen.size(), Math.round(menu.portionScale() * 100));
-
 		return new PlanResponse(enriched, shopping.items(), invocations, request, packCost,
 				priceSourceSummary(shopping.items()),
-				new PlanResponse.CostSummary(shoppingCost, packCost, unknownCount, unknownCount == 0, "exact"));
+				new PlanResponse.CostSummary(shoppingCost, packCost, unknownCount, unknownCount == 0, request.budgetBasis()));
 	}
 
-	/** How many different dishes the plan contains; used for the log line. */
-	private static int distinctDishCount(List<DayPlan> days) {
-		return (int) days.stream()
-				.flatMap(day -> day.meals().stream())
-				.map(Recipe::name)
-				.distinct()
-				.count();
+	private static ResponseStatusException invalid(String message) {
+		return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+	}
+
+	// Compare the entire basket so shared packs and stocked ingredients are counted only once.
+	private double purchaseCost(PlanRequest request, List<RecipeTemplate> dishes) {
+		var recipes = dishes.stream().map(RecipeTemplate::toRecipe).toList();
+		var day = new DayPlan(1, "", recipes, 0);
+		var basket = shoppingListService.buildDetailed(
+				new MealPlan(List.of(day), 0, 0, "", List.of(), List.of()), request.pantry());
+		if (basket.items().stream().anyMatch(item -> !item.priceKnown())) return Double.POSITIVE_INFINITY;
+		return "pack".equals(request.budgetBasis()) ? basket.packCost() : basket.exactCost();
+	}
+
+	private List<RecipeTemplate> selectForPurchase(PlanRequest request, List<RecipeTemplate> eligible,
+			List<RecipeTemplate> original) {
+		var baseline = original.stream().map(d -> recipeLibrary.findByName(d.name())
+				.scaledTo(request.servingsOrDefault())).toList();
+		double initial = purchaseCost(request, baseline);
+		if (initial <= request.budget()) return baseline;
+
+		// Greedy fallback: add the dish with the lowest incremental purchase cost.
+		var pool = new ArrayList<>(eligible.stream().map(d -> d.scaledTo(request.servingsOrDefault())).toList());
+		var chosen = new ArrayList<RecipeTemplate>();
+		while (chosen.size() < baseline.size()) {
+			var next = cheapestAddition(request, chosen, pool);
+			chosen.add(next);
+			pool.remove(next);
+		}
+		return purchaseCost(request, chosen) < initial ? chosen : baseline;
+	}
+
+	private RecipeTemplate cheapestAddition(PlanRequest request, List<RecipeTemplate> fixed,
+			List<RecipeTemplate> candidates) {
+		return candidates.stream().min(Comparator.comparingDouble(candidate -> {
+			var trial = new ArrayList<>(fixed);
+			trial.add(candidate);
+			return purchaseCost(request, trial);
+		})).orElseThrow(() -> invalid("没有其他符合条件的菜，已保留原菜单"));
+	}
+
+	public PlanResponse swap(SwapRequest swap) {
+		var request = swap.request();
+		int perDay = request.mealsPerDayOrDefault();
+		if (swap.dishes().size() != request.daysOrDefault() * perDay || swap.index() >= swap.dishes().size()) {
+			throw invalid("菜单长度或换菜位置不正确");
+		}
+		var pool = new ArrayList<>(recipeLibrary.eligible(request).stream()
+				.map(d -> d.scaledTo(request.servingsOrDefault())).toList());
+		var dishes = new ArrayList<RecipeTemplate>();
+		for (String name : swap.dishes()) {
+			var dish = pool.stream().filter(d -> d.name().equals(name)).findFirst()
+					.orElseThrow(() -> invalid("菜单包含重复或不符合条件的菜品"));
+			dishes.add(dish);
+			pool.remove(dish);
+		}
+		dishes.remove(swap.index().intValue());
+		dishes.add(swap.index(), cheapestAddition(request, dishes, pool));
+		var days = new ArrayList<DayPlan>();
+		for (int i = 0; i < request.daysOrDefault(); i++) {
+			var meals = dishes.subList(i * perDay, (i + 1) * perDay).stream().map(RecipeTemplate::toRecipe).toList();
+			days.add(new DayPlan(i + 1, "第 " + (i + 1) + " 天", meals, recipeBinder.dayCost(meals)));
+		}
+		var plan = new MealPlan(days, 0, 0, "已换菜 · " + dishes.size() + " 道菜", List.of(), List.of());
+		return price(request, quantityNormalizer.normalize(plan), List.of());
 	}
 
 	/**

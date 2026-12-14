@@ -24,6 +24,8 @@
 | `preferences` | string[] | 否 | `[]` | — | 口味偏好，如 `["清淡"]` |
 | `excludedIngredients` | string[] | 否 | `[]` | — | 忌口食材；含该食材的菜不会入选 |
 | `staplePreference` | string | 否 | `ANY` | `ANY`/`RICE`/`NOODLES` | 主食偏好；`RICE` 排除面食类主食，`NOODLES` 反之 |
+| `budgetBasis` | string | 否 | `exact` | exact / pack | 按用量或整包预算选菜 |
+| `pantry` | string[] | 否 | `[]` | 最多 200 项 | 按目录名精确匹配，视为库存充足，免于采购 |
 
 **Example**
 
@@ -38,6 +40,8 @@ curl -X POST http://localhost:8080/api/v1/plans \
     "servings": 2,
     "preferences": ["清淡"],
     "excludedIngredients": [],
+    "budgetBasis": "exact",
+    "pantry": [],
     "staplePreference": "ANY"
   }'
 ```
@@ -106,6 +110,8 @@ curl -X POST http://localhost:8080/api/v1/plans \
     "servings": 2,
     "preferences": ["清淡"],
     "excludedIngredients": [],
+    "budgetBasis": "exact",
+    "pantry": [],
     "staplePreference": "ANY"
   },
   "shoppingPackCost": 221.00,
@@ -160,6 +166,20 @@ curl -X POST http://localhost:8080/api/v1/plans \
   "fieldErrors": { "days": "must be less than or equal to 14" }
 }
 ```
+
+## POST /api/v1/plans/swap
+
+传入原计划的 `requestEcho` 作为 `request`，按天展开菜名数组，`index` 从 0 起算。示例替换第一道菜。
+
+```json
+{
+  "request": {"days": 1, "mealsPerDay": 2, "servings": 2, "avoidSpicy": true, "budget": 60, "budgetBasis": "pack", "pantry": ["盐"]},
+  "dishes": ["南瓜小米粥", "海带蛋花汤"],
+  "index": 0
+}
+```
+
+返回完整 PlanResponse，toolCalls 为空。换菜按原选菜口径比较合并后的采购成本，保留其余位置的菜名，做法和用量从菜谱库重建。库存只抵扣采购额，日成本包含库存。选择整包模式会优先降低整包支出，仍可能超预算。菜单长度错误、位置越界、菜名重复、违反筛选条件或没有替代菜时返回 400。
 
 ## GET /api/v1/prices/{ingredient}
 

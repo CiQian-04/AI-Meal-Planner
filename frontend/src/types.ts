@@ -64,6 +64,8 @@ export interface PlanRequest {
   servings: number
   preferences: string[]
   excludedIngredients: string[]
+  budgetBasis?: 'exact' | 'pack'
+  pantry?: string[]
   staplePreference: 'ANY' | 'RICE' | 'NOODLES'
 }
 

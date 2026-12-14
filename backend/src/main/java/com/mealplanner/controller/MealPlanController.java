@@ -2,6 +2,7 @@ package com.mealplanner.controller;
 
 import com.mealplanner.model.PlanRequest;
 import com.mealplanner.model.PlanResponse;
+import com.mealplanner.model.SwapRequest;
 import com.mealplanner.service.MealPlanService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -41,5 +42,10 @@ public class MealPlanController {
 	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<PlanResponse> createPlan(@Valid @RequestBody PlanRequest request) {
 		return ResponseEntity.ok(mealPlanService.plan(request));
+	}
+	@Operation(summary = "替换一道菜并重算采购清单")
+	@PostMapping("/swap")
+	public PlanResponse swap(@Valid @RequestBody SwapRequest request) {
+		return mealPlanService.swap(request);
 	}
 }

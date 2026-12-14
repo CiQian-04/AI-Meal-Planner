@@ -38,6 +38,17 @@ class ShoppingListServiceTests {
 	}
 
 	@Test
+	void stockedIngredientsKeepRecipeAmountsButDoNotNeedPurchasing() {
+		var meal = recipe("番茄炒蛋", new Ingredient("番茄", 200, "g", null),
+				new Ingredient("鸡蛋", 3, "个", null));
+		var shopping = service.buildDetailed(plan(meal), List.of("番茄", "鸡蛋"));
+		assertThat(shopping.items()).isEmpty();
+		assertThat(shopping.exactCost()).isZero();
+		assertThat(shopping.packCost()).isZero();
+		assertThat(meal.ingredients()).hasSize(2);
+	}
+
+	@Test
 	@DisplayName("重复食材合并为一行，数量累加")
 	void duplicateIngredientsAreMerged() {
 		MealPlan plan = plan(

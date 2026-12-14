@@ -4,7 +4,9 @@ import { formatQuantity } from '@/utils/format'
 
 defineProps<{
   recipe: Recipe
+  disabled: boolean
 }>()
+defineEmits(['swap'])
 </script>
 
 <template>
@@ -30,5 +32,6 @@ defineProps<{
     <ol v-if="recipe.steps?.length" class="steps">
       <li v-for="(step, index) in recipe.steps" :key="index">{{ step }}</li>
     </ol>
+    <button type="button" class="btn btn-ghost btn-sm" :disabled="disabled" @click="$emit('swap')">换一道</button>
   </article>
 </template>

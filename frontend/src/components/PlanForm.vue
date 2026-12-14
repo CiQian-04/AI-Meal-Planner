@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { fetchCatalog } from '@/api/client'
+import { ref, onMounted } from 'vue'
 import type { PlanRequest } from '@/types'
 
 const props = defineProps<{
@@ -9,6 +10,14 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'submit', request: PlanRequest): void
 }>()
+
+const pack = ref(false)
+const pantry = ref<string[]>([])
+const catalog = ref<string[]>([])
+onMounted(async () => {
+  try { catalog.value = (await fetchCatalog()).sort((a, b) => a.localeCompare(b, 'zh')) }
+  catch { catalog.value = ['盐', '食用油', '生抽', '大米', '鸡蛋'] }
+})
 
 const days = ref(7)
 const avoidSpicy = ref(true)
@@ -20,6 +29,12 @@ const preferenceInput = ref('')
 const preferences = ref<string[]>([])
 const excludedInput = ref('')
 const excluded = ref<string[]>([])
+
+function addStock(event: Event) {
+  const input = event.target as HTMLSelectElement
+  if (input.value && !pantry.value.includes(input.value)) pantry.value.push(input.value)
+  input.value = ''
+}
 
 function addPreference() {
   const value = preferenceInput.value.trim()
@@ -47,6 +62,8 @@ function removeExcluded(index: number) {
 
 function submit() {
   emit('submit', {
+    budgetBasis: pack.value ? 'pack' : 'exact',
+    pantry: [...pantry.value],
     days: days.value,
     avoidSpicy: avoidSpicy.value,
     budget: budget.value,
@@ -86,6 +103,25 @@ function submit() {
       </div>
     </div>
 
+    <fieldset class="staple-field">
+      <legend>选菜预算</legend>
+      <div class="staple-options">
+        <button type="button" :aria-pressed="!pack" @click="pack = false">按用量</button>
+        <button type="button" :aria-pressed="pack" @click="pack = true">按整包采购</button>
+      </div>
+      <small>整包模式优先搭配能共用一份包装的菜品。预算不足时仍会显示实际估算。</small>
+    </fieldset>
+    <div class="field">
+      <label for="stock">家中已有 · 够本次使用的食材免采购</label>
+      <select id="stock" class="btn btn-ghost" @change="addStock">
+        <option value="">选择已有食材</option>
+        <option v-for="name in catalog" :key="name" :disabled="pantry.includes(name)">{{ name }}</option>
+      </select>
+      <div v-if="pantry.length" class="actions">
+        <button type="button" class="chip" v-for="name in pantry" :key="name"
+          @click="pantry = pantry.filter(item => item !== name)">{{ name }} ×</button>
+      </div>
+    </div>
     <div class="preference-section">
     <div class="form-section-label"><span>02</span><div><strong>饮食偏好</strong><small>让每一道菜都更合心意</small></div></div>
     <div class="switch-row">
@@ -153,7 +189,7 @@ function submit() {
         type="button"
         class="btn btn-ghost"
         :disabled="props.loading"
-        @click="days = 7; avoidSpicy = true; budget = 100; mealsPerDay = 3; servings = 2; staplePreference = 'ANY'; preferences = []; excluded = []"
+        @click="pack = false; pantry = []; days = 7; avoidSpicy = true; budget = 100; mealsPerDay = 3; servings = 2; staplePreference = 'ANY'; preferences = []; excluded = []"
       >
         重置
       </button>

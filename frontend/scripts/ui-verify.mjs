@@ -142,6 +142,28 @@ try {
   const budgetValue = await page.locator('.stat-value').nth(1).innerText()
   check(budgetValue.includes('¥'), `显示实际预估成本（${budgetValue}）`)
 
+  console.log('=== 恢复计划、库存和换菜 ===')
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: /3 天 · ¥100/ }).first().click()
+  check(await page.locator('.shop-item input').first().isChecked(), '刷新后恢复唯一计划的勾选状态')
+  await page.fill('#days', '3')
+  await page.selectOption('#stock', { label: '盐' })
+  await page.getByRole('button', { name: '按整包采购' }).click()
+  const generated = page.waitForResponse(r => r.url().endsWith('/api/v1/plans'))
+  await page.click('button[type="submit"]')
+  const payload = await (await generated).json()
+  await page.getByText('免采购（库存充足）', { exact: false }).waitFor({ timeout: 8000 })
+  check(payload.costSummary.basis === 'pack' && await page.getByTestId('whole-packs').isChecked(), '整包选菜与展示口径一致')
+  check(payload.shoppingList.every(item => item.name !== '盐'), '库存食材免采购')
+  const oldNames = await page.locator('.recipe-name').allInnerTexts()
+  const swapped = page.waitForResponse(r => r.url().endsWith('/plans/swap'))
+  await page.getByRole('button', { name: '换一道' }).nth(1).click()
+  const updated = await (await swapped).json()
+  await page.waitForFunction(old => document.querySelectorAll('.recipe-name')[1]?.textContent !== old, oldNames[1])
+  const names = await page.locator('.recipe-name').allInnerTexts()
+  check(names.length === 9 && names.every((name, i) => (name !== oldNames[i]) === (i === 1)), '换菜只改变一个位置')
+  check(await money(2) === updated.shoppingPackCost && updated.toolCalls.length === 0, '换菜重算金额且无需模型调用')
+
   console.log('=== 开发服务器代理 ===')
   // The dev server proxies /api, /v3 and /swagger-ui to the backend, so the OpenAPI document
   // is reachable through the same origin as the UI.

@@ -1,6 +1,8 @@
 package com.mealplanner.model;
 
 import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -26,7 +28,20 @@ public record PlanRequest(
 		@Min(1) @Max(10) Integer servings,
 		List<String> preferences,
 		List<String> excludedIngredients,
-		@Pattern(regexp = "ANY|RICE|NOODLES") String staplePreference) {
+		@Pattern(regexp = "ANY|RICE|NOODLES") String staplePreference,
+		@Pattern(regexp = "exact|pack") String budgetBasis,
+		@Size(max = 200) List<@NotBlank @Size(max = 64) String> pantry) {
+
+	public PlanRequest {
+		budgetBasis = budgetBasis == null ? "exact" : budgetBasis;
+		pantry = pantry == null ? List.of() : pantry;
+	}
+
+	public PlanRequest(Integer days, Boolean avoidSpicy, Double budget, Integer mealsPerDay, Integer servings,
+			List<String> preferences, List<String> excludedIngredients, String staplePreference) {
+		this(days, avoidSpicy, budget, mealsPerDay, servings, preferences, excludedIngredients,
+				staplePreference, "exact", List.of());
+	}
 
 	public PlanRequest(Integer days, Boolean avoidSpicy, Double budget, Integer mealsPerDay, Integer servings,
 			List<String> preferences, List<String> excludedIngredients) {

@@ -2,11 +2,19 @@ import type { PlanRequest, PlanResponse } from '@/types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 
-export async function createPlan(request: PlanRequest): Promise<PlanResponse> {
-  const response = await fetch(`${BASE}/api/v1/plans`, {
+export function createPlan(request: PlanRequest) {
+  return postPlan('', request)
+}
+
+export function swapDish(request: PlanRequest, dishes: string[], index: number) {
+  return postPlan('/swap', { request, dishes, index })
+}
+
+async function postPlan(path: string, body: unknown): Promise<PlanResponse> {
+  const response = await fetch(`${BASE}/api/v1/plans${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(request),
+    body: JSON.stringify(body),
   })
 
   if (!response.ok) {

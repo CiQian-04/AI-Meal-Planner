@@ -57,6 +57,11 @@ public class ShoppingListService {
 	 * @param plan the generated plan; its ingredients are expected to be normalised already
 	 */
 	public ShoppingList buildDetailed(MealPlan plan) {
+		return buildDetailed(plan, List.of());
+	}
+
+	public ShoppingList buildDetailed(MealPlan plan, List<String> pantry) {
+		var stocked = new java.util.HashSet<>(pantry);
 		Map<String, Accumulator> merged = new LinkedHashMap<>();
 
 		for (var day : plan.days()) {
@@ -66,6 +71,7 @@ public class ShoppingListService {
 					String unit = spec.isKnown() ? UnitConverter.canonicalUnit(spec)
 							: (ingredient.unit() == null ? "" : ingredient.unit().trim());
 					String name = ingredient.name().trim();
+					if (stocked.contains(name)) continue;
 					String key = name.toLowerCase(Locale.ROOT) + "|" + unit;
 					Accumulator acc = merged.computeIfAbsent(key, k -> new Accumulator(name, unit));
 					acc.quantity += spec.isKnown()

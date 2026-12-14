@@ -22,7 +22,8 @@ python docs/export_openapi.py
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| `POST` | `/api/v1/plans` | 生成菜谱与购物清单 |
+| `POST` | `/api/v1/plans` | 生成菜谱与购物清单，可传 budgetBasis 和 pantry |
+| `POST` | `/api/v1/plans/swap` | 按原条件替换指定位置的菜品并重算 |
 | `GET` | `/api/v1/prices` | 批量查询食材价格 |
 | `GET` | `/api/v1/prices/{ingredient}` | 查询单个食材价格 |
 | `GET` | `/api/v1/prices/catalog` | 列出所有已知食材 |
